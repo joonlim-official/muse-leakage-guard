@@ -111,7 +111,15 @@ allow_hit() { # <line> — 0 if the line matches an allowlist pattern
     # Whole-word fixed-string match (grep -wF), mirroring the real tool
     # (2026-11-07): a bare substring match lets a short allowlisted literal
     # mask a longer figure sharing its prefix ($45 exempting $455).
-    if grep -qwF -- "$pat" <<< "$line"; then return 0; fi
+    # Decimal/comma continuation (2026-11-25), mirroring the real tool:
+    # "." and "," are word boundaries, so -w alone lets "$338" mask
+    # "$338.50" and "$1,231" mask "$1,231,000". A literal followed by
+    # "." or "," plus a digit is a different figure — try the next entry.
+    if grep -qwF -- "$pat" <<< "$line"; then
+      esc="$(printf '%s' "$pat" | sed 's/[][\\.^$*+?(){}|]/\\&/g')"
+      if grep -qE -- "$esc([0-9]|[.,][0-9])" <<< "$line"; then continue; fi
+      return 0
+    fi
   done < "$ALLOWLIST"
   return 1
 }

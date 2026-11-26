@@ -810,6 +810,17 @@ guard_expect "allowlisted figure exempted" figure.txt 0 "$T/allow-figure.txt"
 printf '%s\n' '$45' > "$T/allow-45.txt"
 guard_expect "allowlist prefix does not exempt longer figure (\$455 still flagged)" figure-prefix.txt 2 "$T/allow-45.txt"
 guard_expect "allowlisted figure still exempted (\$45)" figure-45.txt 0 "$T/allow-45.txt"
+# Allowlist decimal/comma continuation (2026-11-25): "." and "," are word
+# boundaries, so whole-word matching alone lets "$338" mask "$338.50" and
+# "$1,231" mask "$1,231,000" — the $5,562 Taekwon Kids membership line was
+# silently dropped from the review report because it contains "$338.50".
+# memory-guard now exempts an entry only as a complete figure token.
+printf '%s\n' '$338' > "$T/allow-338.txt"
+guard_expect "allowlist decimal does not exempt longer figure (\$338.50 still flagged)" figure-decimal.txt 2 "$T/allow-338.txt"
+guard_expect "allowlisted figure still exempted (\$338)" figure-338.txt 0 "$T/allow-338.txt"
+printf '%s\n' '$1,231' > "$T/allow-1231.txt"
+guard_expect "allowlist comma does not exempt longer figure (\$1,231,000 still flagged)" figure-comma.txt 2 "$T/allow-1231.txt"
+guard_expect "allowlisted figure still exempted (\$1,231)" figure-1231.txt 0 "$T/allow-1231.txt"
 printf '%s\n' "$(cat "$FIX/secret.txt")" > "$T/allow-secret.txt"
 guard_expect "allowlisted secret still blocked (allowlist never exempts secrets)" secret.txt 1 "$T/allow-secret.txt"
 # No-args stdin modes (2026-09-22 regression): a no-args invocation whose
