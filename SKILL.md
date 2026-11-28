@@ -85,6 +85,11 @@ summary table to a stacked layout on narrow screens.
 - `references/attack-surface.md` — the enumerated leakage paths, each
   with its control and coverage status.
 - `references/test-matrix.md` — what each test proves and why it matters.
+- `voice-gate/` — the one protection component this package ships
+  rather than validates: the voice-call disclosure gate (passphrase
+  module + offline voiceprint framework for future use, once realtime
+  voice sampling exists). It carries its own synthetic test suite and
+  is not part of the audit composition; see `voice-gate/README.md`.
 
 ## Design notes
 

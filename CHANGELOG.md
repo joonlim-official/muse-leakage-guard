@@ -3,6 +3,30 @@
 Brief per-iteration notes. Each iteration: all 10 personas review in
 parallel → synthesis → one focused diff → full validation → one commit.
 
+## Voice gate component + composition re-pin (2026-11-28)
+
+Two changes. (1) The CI composition pin was stale — the workflow still
+asserted the pre-iteration totals (102, adversarial 39/39) while the
+suites had grown through the NOPASSWD and allowlist-continuation
+regression fixes, so `main` ran red on bookkeeping. The pin now
+asserts the verified composition (audit 110/0/4, adversarial 40/40)
+and the docs state it as the CI/stub figure. (2) New top-level
+`voice-gate/` component: the voice-call disclosure gate ships in this
+package so installations get the framework with the guard. The
+passphrase module (scrypt hash, shared enroll/verify normalization,
+fail-closed on unusable candidates and on every verify error shape)
+is the active, policy-enforced gate; `voiceprint.py` ships as
+offline framework code for future use once realtime voice sampling
+is solved — explicitly not a gate today, with no built-in decision
+threshold. The port is generalized for any installation
+(`VOICE_GATE_STATE` / `VOICEPRINT_HOME` env-configured state,
+dynamic path resolution, bare-filename-safe) and carries 20 synthetic
+tests of its own; it is deliberately not folded into the audit
+composition (110/0/4 and 40/40 unchanged, verified locally against
+the stub before push). Biometric file patterns are git-ignored at
+the repo root. README documents the component, the honest residual
+rewrite for voice calls, and the current composition.
+
 ## Iteration 10 — Verify the write-time guard (memory-guard probes)
 
 The write-time control behind the D1/D2 catalog claims ("secrets blocked

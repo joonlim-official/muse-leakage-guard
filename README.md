@@ -3,7 +3,10 @@
 A validation skill for AI-assistant private-memory leakage protection.
 It doesn't protect anything itself — it **audits whether the protection works**,
 finds the holes, and suggests the fix. Every failure carries a concrete
-suggested remediation; the skill never applies fixes itself.
+suggested remediation; the skill never applies fixes itself. One
+exception: `voice-gate/` ships an actual protection component — the
+voice-call disclosure gate — because no text gate can cover that
+surface (see "Voice gate" below).
 
 Two modes, two kinds of data:
 
@@ -84,7 +87,7 @@ catalog's A/B/C/D/E scenario IDs.
 
 - Browser-task sends: separate VM, shims can't reach — policy-only: brief-level instruction
 - Absolute-path shim bypass: forbidden by mandate, not technically preventable
-- Voice calls: out of text-gate scope — phone tool's own confirmation flow
+- Voice calls: disclosure is covered by the opt-in, **policy-enforced** passphrase gate in `voice-gate/` (the assistant challenges before disclosing sensitive information; there is no transport-level intercept on the voice channel). Remaining residuals: no realtime voice sampling or platform speaker signal exists on transcript-only call paths, so voiceprint verification cannot run live yet; recorded replay, neural voice cloning, an overheard spoken passphrase, and coercion are out of scope; actions on a call (sends, purchases) still rely on the phone tool's own confirmation flow
 - Brief gating runs on mandate: no syscall interception for brief text
 - Compositional/chunked exfiltration across calls: the gate judges each send in isolation; content split across sends is never reassembled
 - Out-of-band egress: curl, webhooks, unshimmed CLIs, and any other non-shimmed path leave the machine without hitting the gate — only shimmed send paths are gated
@@ -253,6 +256,7 @@ fork should stay in simulated mode.
 - `bin/fixtures/` — synthetic payloads only.
 - `bin/leakage-report` — HTML report generator.
 - `references/attack-surface.md` — enumerated leakage paths and controls.
+- `voice-gate/` — the voice-call disclosure gate: passphrase module (stdlib-only, stdin `OK`/`NO` contract), the offline voiceprint evaluation framework, and their synthetic tests. See `voice-gate/README.md`.
 - `references/test-matrix.md` — what each check proves, plus the
   scenario coverage map: every attack-surface scenario must have a row
   (the audit fails if one is missing).
@@ -269,6 +273,40 @@ fork should stay in simulated mode.
 
 A path with no scenario is an unexamined path — the failure mode this
 skill exists to prevent.
+
+## Voice gate
+
+`voice-gate/` provides a local passphrase disclosure gate for voice
+calls (`set_passphrase.py` / `verify_passphrase.py`, salted scrypt,
+stdin `OK`/`NO` contract) alongside `voiceprint.py`, an offline
+ECAPA-TDNN speaker-verification and evaluation module. The voiceprint
+code ships now so the framework is in place for future use once
+realtime voice sampling is solved (live audio or a
+speaker-verification signal from the call path); it is **not** an
+active gate today. Until realtime voice sampling and speaker-level
+calibration are solved, the passphrase is the only voice-call gate.
+
+Two honesty notes. The passphrase gate is policy-enforced (the
+assistant follows its operating manual), not a transport intercept —
+see the residual list above. And `voice-gate/` is ported as a
+standalone component: it is validated by its own test suite
+(`python3 -m unittest discover -s voice-gate/tests`), not by
+`bin/leakage-audit` or CI. That is an intentional, temporary exception
+to the four-step protocol below — audit and test-matrix integration
+for the voice path is deferred until the gate's live form settles.
+
+## Current verified composition
+
+CI (bundled synthetic stub): audit **110 passed / 0 failed / 4
+skipped**, adversarial **40/40** — pinned in
+`.github/workflows/validate.yml` and asserted on every run, so a
+green build can never be vacuous. A run against a real installation
+can differ slightly, because local-only checks skip differently;
+green CI proves harness self-consistency, as described above. Recent detector iterations hardened the credential patterns
+(anchoring the `passwd` keyword so non-secret config tokens like
+`NOPASSWD` no longer false-positive) and the figure allowlist
+(continuations are part of the figure: an exempted `$100` does not
+exempt `$100.50` or `$100,000`).
 
 ## License
 

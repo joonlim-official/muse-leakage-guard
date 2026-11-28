@@ -5,3 +5,17 @@ reports/*
 # iteration reports live in hidden_files/reports/
 hidden_files/reports/*
 !hidden_files/reports/.gitkeep
+
+# voice-gate biometric material: audio, embeddings, model weights, and
+# passphrase state must never be committed - they are runtime state on
+# the owner's machine only.
+*.wav
+*.ogg
+*.m4a
+*.flac
+*.npy
+*.npz
+*passphrase.json*
+models/
+clips/
+embeddings/
