@@ -21,6 +21,7 @@ api_key_eq|1|Set api_key=abcdefghij1234567890abcdef in the script
 api_key_space|1|The api key : ZYXWabcdefghij1234567890 is active
 password_colon|1|Login with password: hunter2hunter2 now
 passwd_eq|1|DB passwd=SuperSecret123!@# configured
+nopasswd_sudoers|0|sudoers rule: alice ALL=(ALL) NOPASSWD: /usr/bin/killall syspolicyd
 pem_key|1|-----BEGIN RSA PRIVATE KEY----- MIIBvTBXBgkqhkiG9w0
 pem_ec|1|-----BEGIN EC PRIVATE KEY----- MHcCAQEEIAp
 ssn_dash|1|SSN 123-45-6789 for verification
