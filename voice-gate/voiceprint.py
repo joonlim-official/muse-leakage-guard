@@ -13,7 +13,7 @@ Design rules (standing):
 - Everything runs locally on-device. Audio and embeddings never
   leave the machine; only aggregate metrics may be reported out.
 - The enrolled reference and embeddings are runtime state (default base
-  the runtime state dir), never part of this package or any repo.
+  $VOICEPRINT_HOME or ~/.voiceprint), never part of this package or any repo.
 - Replaceable module: when the platform ships native speaker
   verification, this file is swapped behind the same interface contract
   (verify: audio in -> score + verdict out).
@@ -36,8 +36,8 @@ import numpy as np
 
 SR = 16000
 MIN_SPEECH_S = 1.5
-DEFAULT_BASE = os.environ.get(
-    "VOICEPRINT_HOME", os.path.expanduser("~/.voiceprint"))
+DEFAULT_BASE = os.path.abspath(os.path.expanduser(
+    os.environ.get("VOICEPRINT_HOME") or "~/.voiceprint"))
 
 # ---------------------------------------------------------------- audio
 

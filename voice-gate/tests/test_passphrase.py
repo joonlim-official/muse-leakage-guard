@@ -79,9 +79,6 @@ class TestPassphrase(unittest.TestCase):
                 self.mod.verify(bad)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 class TestStatePathAndCLIs(unittest.TestCase):
     """Generalization coverage: env-driven state path, bare filenames,
@@ -141,3 +138,26 @@ class TestStatePathAndCLIs(unittest.TestCase):
         r = self._run_cli("verify_passphrase.py",
                           "synthetic test phrase 43\n", state)
         self.assertEqual((r.stdout.strip(), r.returncode), ("NO", 1))
+
+    def test_verify_cli_corrupt_state_fails_closed(self):
+        import subprocess
+        for payload in ("{bad", "null", '{"salt": 123}'):
+            state = os.path.join(self.tmp, "corrupt.json")
+            with open(state, "w") as f:
+                f.write(payload)
+            r = self._run_cli("verify_passphrase.py",
+                              "synthetic test phrase 42\n", state)
+            self.assertEqual(r.stdout.strip(), "NO", payload)
+            self.assertEqual(r.returncode, 1, payload)
+            self.assertNotIn("Traceback", r.stderr, payload)
+
+    def test_empty_env_state_falls_back_to_default(self):
+        os.environ["VOICE_GATE_STATE"] = ""
+        mod = importlib.util.module_from_spec(SPEC)
+        SPEC.loader.exec_module(mod)
+        self.assertTrue(mod.state_path().endswith(
+            os.path.join(".voice-gate", "passphrase.json")))
+
+
+if __name__ == "__main__":
+    unittest.main()

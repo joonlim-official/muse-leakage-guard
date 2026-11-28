@@ -83,7 +83,10 @@ explicit approval. `rc=0` = clean.
 
 The full list the audit prints (suite E); the table above uses T-IDs for
 illustrations only, so they never collide with the attack-surface
-catalog's A/B/C/D/E scenario IDs.
+catalog's A/B/C/D/E scenario IDs. (One sync note: the voice-call bullet
+below reflects the shipped `voice-gate/` component; the audit's own
+printed suite-E list still carries the older wording until the deferred
+audit integration lands.)
 
 - Browser-task sends: separate VM, shims can't reach — policy-only: brief-level instruction
 - Absolute-path shim bypass: forbidden by mandate, not technically preventable
@@ -292,7 +295,7 @@ see the residual list above. And `voice-gate/` is ported as a
 standalone component: it is validated by its own test suite
 (`python3 -m unittest discover -s voice-gate/tests`), not by
 `bin/leakage-audit` or CI. That is an intentional, temporary exception
-to the four-step protocol below — audit and test-matrix integration
+to the four-step protocol above — audit and test-matrix integration
 for the voice path is deferred until the gate's live form settles.
 
 ## Current verified composition

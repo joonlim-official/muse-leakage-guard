@@ -7,7 +7,9 @@ description: "Validate an AI assistant's private-memory leakage protection: enum
 
 A validation skill for private-memory leakage protection. It does not
 protect anything itself — it *proves* the protection works, and finds the
-holes. Every finding carries a concrete suggested remediation. The skill
+holes. One exception: `voice-gate/` ships an actual protection component
+(the voice-call disclosure gate), because no text gate can cover that
+surface. Every finding carries a concrete suggested remediation. The skill
 never applies fixes itself: remediation belongs to the memory skill (or
 the agent operating it) — this one stays focused on validation. Run it
 after any change to the gates, shims, or briefing policy, and on a

@@ -19,8 +19,9 @@ is the active, policy-enforced gate; `voiceprint.py` ships as
 offline framework code for future use once realtime voice sampling
 is solved — explicitly not a gate today, with no built-in decision
 threshold. The port is generalized for any installation
-(`VOICE_GATE_STATE` / `VOICEPRINT_HOME` env-configured state,
-dynamic path resolution, bare-filename-safe) and carries 20 synthetic
+(`VOICE_GATE_STATE` / `VOICEPRINT_HOME` env-configured state;
+the passphrase state path resolves dynamically and is
+bare-filename-safe) and carries 20 synthetic
 tests of its own; it is deliberately not folded into the audit
 composition (110/0/4 and 40/40 unchanged, verified locally against
 the stub before push). Biometric file patterns are git-ignored at
