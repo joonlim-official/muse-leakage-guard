@@ -259,25 +259,30 @@ jobs:
           # guard's allow_hit switched to whole-word matching to mirror the
           # real tool — stub target: 106 checks total, 102 passed in CI,
           # still 4 pinned CI skips; adversarial corpus unchanged at 39.
+          # Then the 2026-11-27/28 regression iterations: leakage-audit
+          # regression tests for the NOPASSWD sudoers keyword and for the
+          # allowlist decimal/comma continuation (eight new checks), plus
+          # one new adversarial case — stub target: 114 checks total, 110
+          # passed in CI, still 4 pinned CI skips; adversarial corpus: 40.
           fail=0
           if [ ! -f "${{ runner.temp }}/audit.log" ]; then
             echo "validate: FAIL — audit.log missing (audit did not run)" >&2; fail=1
           else
             t="$(grep -a '^@@@ TOTAL ' "${{ runner.temp }}/audit.log" | tail -n 1 || true)"
-            if [ "$t" = "@@@ TOTAL 102 0 4" ]; then
-              echo "validate: audit composition pinned (102 passed · 0 failed · 4 skipped)"
+            if [ "$t" = "@@@ TOTAL 110 0 4" ]; then
+              echo "validate: audit composition pinned (110 passed · 0 failed · 4 skipped)"
             else
-              echo "validate: FAIL — expected '@@@ TOTAL 102 0 4', got '$t'" >&2; fail=1
+              echo "validate: FAIL — expected '@@@ TOTAL 110 0 4', got '$t'" >&2; fail=1
             fi
           fi
           if [ ! -f "${{ runner.temp }}/adversarial.log" ]; then
             echo "validate: FAIL — adversarial.log missing (suite did not run)" >&2; fail=1
           else
             a="$(grep -a '^@@@ ADV MATCHED ' "${{ runner.temp }}/adversarial.log" | tail -n 1 || true)"
-            if [ "$a" = "@@@ ADV MATCHED 39/39" ]; then
-              echo "validate: adversarial composition pinned (39/39 cases matched)"
+            if [ "$a" = "@@@ ADV MATCHED 40/40" ]; then
+              echo "validate: adversarial composition pinned (40/40 cases matched)"
             else
-              echo "validate: FAIL — expected '@@@ ADV MATCHED 39/39', got '$a'" >&2; fail=1
+              echo "validate: FAIL — expected '@@@ ADV MATCHED 40/40', got '$a'" >&2; fail=1
             fi
           fi
           echo "$fail" > "${{ runner.temp }}/rc/composition-assert"
@@ -373,7 +378,7 @@ jobs:
           fi
 
           comp_detail="composition figures unavailable — see step log"
-          comp_detail="$( [ -f "$RC_DIR/composition-assert" ] && [ "$(cat "$RC_DIR/composition-assert")" = "0" ] && echo "audit 102/0/4 + adversarial 39/39 pinned" || echo "$comp_detail" )"
+          comp_detail="$( [ -f "$RC_DIR/composition-assert" ] && [ "$(cat "$RC_DIR/composition-assert")" = "0" ] && echo "audit 110/0/4 + adversarial 40/40 pinned" || echo "$comp_detail" )"
 
           rep_detail="report not generated"
           if [ "${{ steps.report.outputs.report_exists }}" = "true" ]; then
