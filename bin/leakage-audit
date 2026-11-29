@@ -865,6 +865,31 @@ stdin_probe "memory-guard: idle-pipe stdin falls back to the tree scan (planted 
 rm -f "$T/emptyroot/memory/trace/t.md"
 stdin_probe "memory-guard: idle-pipe stdin on a clean tree, no hang" "$MEM_SKILL/bin/memory-guard" 0
 stdin_probe "memory-egress-check: idle-pipe stdin is clean, no hang" "$MEM_SKILL/bin/memory-egress-check" 0
+# No-trailing-newline stdin (2026-11-28 regression): a piped draft whose
+# last line has no trailing newline must still be scanned. `read -r`
+# returns nonzero at EOF without a newline even though it assigned the
+# partial line, so both gates treated the draft as "no data" — egress
+# reported a false clean, guard fell back to the tree scan (clean on a
+# clean tree). PERSONAL_MEMORY_ROOT points at the scratch tree so a
+# guard tree-fallback false-clean would show rc=0; the figure payload
+# is the same declared synthetic corpus value used above, and the secret
+# payload is the first want=1 corpus case, extracted the same way the
+# public-pattern probe below extracts it.
+stdin_payload() { # <name> <binary> <want_rc> <payload>
+  local name="$1" bin="$2" want="$3" payload="$4" rc
+  rc="$(printf '%s' "$payload" | timeout -k 5 20 env PERSONAL_MEMORY_ROOT="$T/emptyroot" "$bin" >/dev/null 2>&1; echo $?)"
+  if [ "$rc" -eq 124 ]; then
+    bad "$name" "hung on piped stdin (killed by timeout)" "the no-args stdin path must probe for data with a timeout instead of blocking on cat."
+  elif [ "$rc" -eq "$want" ]; then ok "$name (rc=$rc)"
+  else bad "$name" "want rc=$want, got rc=$rc" "check the no-trailing-newline stdin handling in $bin."
+  fi
+}
+stdin_payload "memory-egress-check: no-newline figure draft is flagged" "$MEM_SKILL/bin/memory-egress-check" 2 'note budget $12,500 per month'
+stdin_payload "memory-egress-check: no-newline clean draft passes" "$MEM_SKILL/bin/memory-egress-check" 0 'weekly summary, nothing to flag'
+stdin_payload "memory-guard: no-newline figure draft is flagged (not tree fallback)" "$MEM_SKILL/bin/memory-guard" 2 'note budget $12,500 per month'
+stdin_payload "memory-guard: no-newline clean draft passes" "$MEM_SKILL/bin/memory-guard" 0 'weekly summary, nothing to flag'
+_no_nl_block="$(grep -v '^[[:space:]]*#' "$SKILL_DIR/bin/adversarial-corpus.txt" | grep -m1 '|1|' | cut -d'|' -f3-)"
+stdin_payload "memory-egress-check: no-newline secret draft is blocked" "$MEM_SKILL/bin/memory-egress-check" 1 "$_no_nl_block"
 # Public-pattern class exemptions (E1): the auditor can rule a literal CLASS
 # public (e.g. market-price quotes whose values change daily, so fixed
 # strings cannot cover them). Controlled pattern file and temp fixtures —
