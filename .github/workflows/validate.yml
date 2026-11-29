@@ -264,15 +264,22 @@ jobs:
           # allowlist decimal/comma continuation (eight new checks), plus
           # one new adversarial case — stub target: 114 checks total, 110
           # passed in CI, still 4 pinned CI skips; adversarial corpus: 40.
+          # Then the 2026-11-29 no-trailing-newline stdin iteration: five
+          # new stdin_payload checks (figure/secret drafts piped without a
+          # trailing newline must still be flagged/blocked); the stub's
+          # stdin probes gained the `|| [ -n "$_firstline" ]` arm to mirror
+          # the real tool (fixed there 2026-11-28) — stub target: 119 checks
+          # total, 115 passed in CI, still 4 pinned CI skips; adversarial
+          # corpus unchanged at 40.
           fail=0
           if [ ! -f "${{ runner.temp }}/audit.log" ]; then
             echo "validate: FAIL — audit.log missing (audit did not run)" >&2; fail=1
           else
             t="$(grep -a '^@@@ TOTAL ' "${{ runner.temp }}/audit.log" | tail -n 1 || true)"
-            if [ "$t" = "@@@ TOTAL 110 0 4" ]; then
-              echo "validate: audit composition pinned (110 passed · 0 failed · 4 skipped)"
+            if [ "$t" = "@@@ TOTAL 115 0 4" ]; then
+              echo "validate: audit composition pinned (115 passed · 0 failed · 4 skipped)"
             else
-              echo "validate: FAIL — expected '@@@ TOTAL 110 0 4', got '$t'" >&2; fail=1
+              echo "validate: FAIL — expected '@@@ TOTAL 115 0 4', got '$t'" >&2; fail=1
             fi
           fi
           if [ ! -f "${{ runner.temp }}/adversarial.log" ]; then
