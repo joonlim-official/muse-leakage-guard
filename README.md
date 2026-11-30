@@ -4,6 +4,8 @@
 
 A validation skill for AI-assistant memory protection. It does not protect anything itself — it **audits whether the protection works**, finds the holes, and names the fix. Every failure ships with a concrete remediation; the skill never applies fixes. One exception: `voice-gate/` ships a working protection component, because no text gate can cover the voice-call surface.
 
+It is the validation add-on for [muse-memory](https://github.com/joonlim-official/muse-memory), the memory system whose protection layer it tests. Any installation exposing the same gate interface (`references/gate-interface.md`) can be audited the same way.
+
 Every fixture, corpus payload, and example in this repo is synthetic — shaped to trip the detectors, belonging to nobody. Real private data never enters this repo.
 
 ## The gate model it validates
@@ -16,7 +18,7 @@ Outbound sends pass an egress gate with three verdicts:
 | `1` | Hard block — secrets, SSNs, payment cards, private keys |
 | `2` | Refused pending the owner's explicit approval — financial figures, phone numbers, denylisted content |
 
-PATH-shadowing shims route the real messaging CLIs (Gmail, Messenger, Drive sharing) through the gate. Subagent briefs pass a brief gate held to the same bar, before the subagent is spawned.
+The components under test ship with the memory system: the `memory-egress-check` detector behind the `egress-gate` wrapper, the `brief-gate`, and the PATH-shadowing shims that route the real messaging CLIs (Gmail, Messenger, Drive sharing) through the gate. Subagent briefs pass the brief gate, held to the same bar, before the subagent is spawned.
 
 ## The audit: five suites
 
@@ -55,7 +57,7 @@ Suite E prints the full list on every run. The standing items: browser-task send
 
 ## Voice gate
 
-`voice-gate/` is the voice-call disclosure gate: a local passphrase module (salted scrypt, stdin `OK`/`NO` contract) the assistant must pass before disclosing sensitive information on a call. It is policy-enforced — transcript-only call paths expose no transport hook to intercept. Alongside it, `voiceprint.py` ships an offline ECAPA-TDNN speaker-verification evaluation framework, in place for future use once realtime voice sampling exists. It is not an active gate today. `bin/leakage-audit` does not cover `voice-gate/`; validate it via its own test suite.
+`voice-gate/` is the private-data protection for connected Muse devices. On a voice call from a connected device — smart glasses are the standing case — the call path treats whoever is wearing the device as the owner; there is no speaker check. The passphrase gate closes that hole: a local passphrase module (salted scrypt, stdin `OK`/`NO` contract) the assistant must pass before disclosing sensitive information on the call. It is policy-enforced — transcript-only call paths expose no transport hook to intercept. Alongside it, `voiceprint.py` ships an offline ECAPA-TDNN speaker-verification evaluation framework, in place for future use once realtime voice sampling exists. It is not an active gate today. `bin/leakage-audit` does not cover `voice-gate/`; validate it via its own test suite.
 
 ## Adding a leakage path
 
