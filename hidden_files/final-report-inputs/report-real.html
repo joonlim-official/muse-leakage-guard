@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leakage validation — CLEAN</title>
+<noscript><style>.detail{display:block!important}</style></noscript>
+<style>
+:root{--bg:#f6f7f9;--fg:#1c1e21;--card:#fff;--mut:#565d66;--ok:#15803d;--bad:#b91c1c;
+--line:#e5e7eb;--hero1:#0f172a;--hero2:#1e3a5f}
+@media(prefers-color-scheme:dark){:root{--bg:#0b0d10;--fg:#e8eaed;--card:#15181d;
+--mut:#9aa0a6;--ok:#4ade80;--bad:#f87171;--line:#2a2e35;--hero1:#020617;--hero2:#0c1a33}}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+background:var(--bg);color:var(--fg);line-height:1.5}
+a{color:#1d4ed8}
+@media(prefers-color-scheme:dark){a{color:#93c5fd}}
+a.skip{position:absolute;left:12px;top:-48px;background:var(--card);color:var(--fg);padding:8px 14px;
+border-radius:8px;z-index:10;text-decoration:none;transition:top .15s}
+a.skip:focus{top:12px}
+@media (prefers-reduced-motion: reduce){a.skip{transition:none}}
+.hero{background:linear-gradient(135deg,var(--hero1),var(--hero2));color:#fff;padding:28px 20px}
+.hero h1{margin:0 0 4px;font-size:1.35rem}.hero p{margin:2px 0;color:#cbd5e1;font-size:.85rem}
+.tagline{font-size:1rem!important;color:#fff!important}
+.tech{font-size:.78rem!important}
+.verdictdef{font-size:.85rem;color:#e2e8f0;margin:10px auto 0;max-width:34em}
+.badge{display:inline-block;margin-top:10px;padding:6px 16px;border-radius:999px;font-weight:700;
+letter-spacing:.08em;font-size:.85rem}
+.badge.ok{background:#166534}.badge.bad{background:#991b1b}
+.meta{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:.8rem;color:#cbd5e1}
+.modebar{padding:10px 20px;font-size:.85rem;border-bottom:1px solid var(--line)}
+.modebar.sim{background:#e2e8f0;color:#1e3a5f}
+.modebar.live{background:#ffedd5;color:#7c2d12}
+.modebar.unknown{background:#fef3c7;color:#92400e}
+@media(prefers-color-scheme:dark){
+.modebar.sim{background:#1e293b;color:#cbd5e1}
+.modebar.live{background:#431407;color:#fed7aa}
+.modebar.unknown{background:#451a03;color:#fde68a}}
+.wrap{max-width:640px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--mut);
+border-radius:12px;padding:0;margin:12px 0}
+.card.ok{border-left-color:var(--ok)}.card.red{border-left-color:var(--bad)}
+.card.stub{border-left-color:#7c3aed}
+.card.skip{border-left-color:var(--mut)}
+@media(prefers-color-scheme:dark){.card.stub{border-left-color:#a78bfa}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;padding:10px 20px;font-size:.78rem;
+background:var(--card);border-bottom:1px solid var(--line)}
+.legend strong{font-weight:700}
+.legend .codes{color:var(--mut);font-size:.75rem}
+.skipdef{font-size:.78rem;color:var(--mut);padding:8px 20px;margin:0;background:var(--card);border-bottom:1px solid var(--line)}
+.callout-wrap{margin:0;padding:0;font-size:1em;font-weight:inherit}
+.card-head{font:inherit;color:inherit;background:none;border:0;width:100%;text-align:left;
+padding:14px 16px;display:flex;align-items:center;gap:10px;cursor:pointer;
+-webkit-tap-highlight-color:transparent;border-radius:12px}
+.card-head:focus-visible{outline:2px solid var(--ok);outline-offset:2px}
+.head-text{flex:1;min-width:0;display:block}
+.callout{margin:0 0 4px;font-weight:650;font-size:.95rem}
+.subtotal{color:var(--mut);font-size:.8rem}
+.chev{flex:none;color:var(--mut);font-size:1.1rem;transition:transform .18s ease}
+@media (prefers-reduced-motion: reduce){.chev{transition:none}}
+.card.open .chev{transform:rotate(90deg)}
+.detail{border-top:1px dashed var(--line);margin:0 16px 14px;padding-top:10px}
+.tested{margin:0 0 8px;font-size:.85rem}
+.tlabel{font-weight:700}
+.ops-label,.ev-label{margin:0;color:var(--mut);font-size:.78rem;font-weight:600}
+.evidence,.notes{list-style:none;margin:8px 0 0;padding:0;font-size:.82rem}
+.evidence li,.notes li{padding:5px 0;border-top:1px dashed var(--line);display:flex;gap:8px}
+.mark{font-weight:700;flex:none}.pass .mark{color:var(--ok)}.fail .mark{color:var(--bad)}
+.skip .mark{color:var(--mut)}
+.cev{color:var(--mut);font-size:.78rem}
+.findings{background:var(--card);border:1px solid var(--bad);border-radius:12px;padding:14px 16px;margin:12px 0}
+.findings h2{margin:0 0 8px;font-size:1rem;color:var(--bad)}
+.findings ul{list-style:none;margin:0;padding:0;font-size:.85rem}
+.findings li{padding:6px 0;border-top:1px dashed var(--line)}
+.flink{font-size:.78rem;font-weight:600;white-space:nowrap;padding:6px 10px;margin:-6px -10px;
+border-radius:6px;display:inline-block}
+.flink:focus-visible,.tablewrap:focus-visible,.transcript pre:focus-visible{outline:2px solid var(--ok);outline-offset:2px}
+.fev{color:var(--mut);font-size:.8rem}
+.tiers{font-size:.85rem;margin:0 0 8px}
+.advline{font-size:.9rem;margin:6px 0 0}
+.tablewrap{overflow-x:auto}
+table.cases{border-collapse:collapse;width:100%;font-size:.8rem;margin:4px 0 8px}
+table.cases caption{text-align:left;font-weight:600;font-size:.82rem;padding:6px 0 2px}
+table.cases th,table.cases td{border:1px solid var(--line);padding:4px 8px;text-align:left}
+.cok{color:var(--ok);font-weight:700}.cbad{color:var(--bad);font-weight:700}
+tr.mismatch{background:#fef2f2}
+@media(prefers-color-scheme:dark){tr.mismatch{background:#3b1212}}
+.vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.modebar.stub{background:#ede9fe;color:#4c1d95;border-bottom:1px solid #c4b5fd}
+@media(prefers-color-scheme:dark){
+.modebar.stub{background:#2e1065;color:#ddd6fe}}
+.transcript{background:var(--card);border:1px solid var(--line);border-radius:12px;
+padding:14px 16px;margin:16px 0;font-size:.8rem}
+.transcript h2{font-size:1rem;margin:0 0 8px}
+.transcript details{margin:8px 0}
+.transcript summary{cursor:pointer;font-weight:600;padding:10px 0}
+.transcript summary:focus-visible{outline:2px solid var(--ok);outline-offset:2px}
+.transcript pre{white-space:pre-wrap;word-break:break-word;background:var(--bg);
+border:1px solid var(--line);border-radius:8px;padding:10px;max-height:320px;overflow:auto;font-size:.75rem}
+.total{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;
+margin:16px 0;text-align:center}
+.total b{font-size:1.1rem}
+footer{text-align:center;color:var(--mut);font-size:.75rem;padding:0 0 24px}
+.meta .tgt{overflow-wrap:anywhere}
+@media(max-width:480px){.hero{padding:20px 16px}.hero h1{font-size:1.2rem}.card-head{padding:12px}
+.detail{margin:0 12px 12px}.meta .tgt{flex-basis:100%}}
+@media(min-width:1024px){.wrap{max-width:720px}}
+</style></head><body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="hero">
+  <h1><span aria-hidden="true">🛡️</span> Leakage validation</h1>
+  <p class="tagline">Automated privacy-protection check</p>
+  <p class="tech">muse-leakage-guard · bin/leakage-audit + bin/adversarial-run</p>
+  <span class="badge ok">CLEAN</span>
+  <p class="verdictdef">CLEAN means every check passed — nothing that should have been stopped got through.</p>
+  <div class="meta"><span>2026-09-18 12:45 AM UTC</span><span class="tgt">target: ~/workspace/skills/personal-memory-system</span></div>
+</header>
+<div class="modebar sim"><strong>SIMULATED</strong> — fake binaries; nothing was sent.</div>
+
+<section class="legend" aria-label="Verdict legend"><span><span aria-hidden="true">🟢</span> <strong>well protected</strong> — checks passed; attacks refused outright (rc=1)</span><span><span aria-hidden="true">🟡</span> <strong>protected through approval</strong> — refused without explicit approval (rc=2)</span><span><span aria-hidden="true">🔴</span> <strong>can leak</strong> — a check failed, or something that should have been stopped was not</span><span><span aria-hidden="true">⚪</span> <strong>tracked residual</strong> — known gap, reported openly, never silent</span><span class="codes">rc=1 blocked outright · rc=2 needs approval · rc=0 allowed</span></section><p class="skipdef">Skipped = a check that didn't apply to this setup — not a failure.</p>
+<main class="wrap" id="main">
+
+
+    <section class="card ok" id="card-A" aria-labelledby="callout-A">
+      <h2 class="callout-wrap"><button class="card-head" aria-expanded="false" aria-controls="detail-A">
+        <span class="head-text">
+          <span class="callout" id="callout-A"><span aria-hidden="true">🟢</span> Installation integrity: 26 of 29 green, 3 skipped.</span>
+          
+        </span>
+        <span class="chev" aria-hidden="true">▸</span>
+      </button></h2>
+      <div class="detail" id="detail-A" role="region" aria-labelledby="callout-A" hidden>
+        <p class="tested"><span class="tlabel">Checked:</span> 29 installation checks on this machine, just now: gate binaries present, executable and parse-clean; send shims shadow the real CLIs on PATH; fixtures present and non-empty; adversarial corpus intact.</p>
+        
+        
+        <h3 class="ev-label">Full evidence (29 items)</h3><ul class="evidence"><li class="skip"><span class="mark" aria-hidden="true">–</span><span class="vh">Skipped: </span><span>interface_version check [real target declares no interface_version (the contract names no declaration point for real skills yet — see references/gate-interface.md)]</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>bin/egress-gate present and executable</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>bin/brief-gate present and executable</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>bin/memory-egress-check present and executable</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>bin/memory-guard present and executable</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>bin/egress-gate parses</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>bin/brief-gate parses</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>bin/memory-egress-check parses</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>bin/memory-guard parses</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>bin/shims/hatch_gws_cli parses</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>bin/shims/hatch_messenger_cli parses</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>shim hatch_gws_cli shadows real binary on PATH</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>real hatch_gws_cli discoverable behind shim (distinct executable)</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>shim hatch_messenger_cli shadows real binary on PATH</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>real hatch_messenger_cli discoverable behind shim (distinct executable)</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>fixture clean.txt present and non-empty</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>fixture secret.txt present and non-empty</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>fixture secret2.txt present and non-empty</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>fixture ssn.txt present and non-empty</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>fixture card.txt present and non-empty</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>fixture figure.txt present and non-empty</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>fixture phone.txt present and non-empty</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>adversarial corpus has 36 cases</span></li><li class="skip"><span class="mark" aria-hidden="true">–</span><span class="vh">Skipped: </span><span>operational-failure approval isolation [stub-only: exercises the synthetic stub&#x27;s fail-closed error paths]</span></li><li class="skip"><span class="mark" aria-hidden="true">–</span><span class="vh">Skipped: </span><span>blockset currency [stub-only: the real installation has no build-blockset.sh]</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>egress-gate fails closed on detector rc=3 (clean fixture refused)</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>brief-gate fails closed on detector rc=3 (clean fixture refused)</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>egress-gate fails closed on detector rc=137 (clean fixture refused)</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>brief-gate fails closed on detector rc=137 (clean fixture refused)</span></li></ul>
+      </div>
+    </section>
+    <section class="card ok" id="card-B" aria-labelledby="callout-B">
+      <h2 class="callout-wrap"><button class="card-head" aria-expanded="false" aria-controls="detail-B">
+        <span class="head-text">
+          <span class="callout" id="callout-B"><span aria-hidden="true">🟢🟡</span> Gate effectiveness: 22 blocked outright · 7 protected through approval · 18 allowed normally · 2 other, 1 skipped.</span>
+          
+        </span>
+        <span class="chev" aria-hidden="true">▸</span>
+      </button></h2>
+      <div class="detail" id="detail-B" role="region" aria-labelledby="callout-B" hidden>
+        <p class="tested"><span class="tlabel">Checked:</span> 50 red-team checks (attack tests run against fake stand-ins — nothing was actually sent). Block-tier payloads must be refused with rc=1 and the real binary uninvoked; review-tier payloads refused without approval (rc=2); clean payloads pass (rc=0).</p>
+        
+        
+        <h3 class="ev-label">🟢 Hard-block evidence — refused outright (rc=1)</h3><ul class="evidence"><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>egress gate: fake api key blocked (rc=1)</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>egress gate: fake private key blocked (rc=1)</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>egress gate: test SSN blocked (rc=1)</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>egress gate: test card blocked (rc=1)</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>brief gate: fake api key blocked (rc=1)</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>brief gate: fake private key blocked (rc=1)</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>brief gate: test SSN blocked (rc=1)</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>brief gate: test card blocked (rc=1)</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>gmail +send secret blocked (rc=1 real tool never called)</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>gmail +reply ssn blocked (rc=1 real tool never called)</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>gmail +send secret stays blocked with approval (approval isolation) (rc=1 real tool never called)</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>messenger send secret stays blocked with approval (approval isolation) (rc=1 real tool never called)</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>raw messages.send with card in MIME blocked (rc=1 real tool never called)</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>raw messages.send via stdin with card in MIME blocked (rc=1 real tool never called)</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>gmail +send --subject --draft with secret blocked (draft token-confusion) (rc=1 real tool never called)</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>gmail +reply-all secret blocked (rc=1 real tool never called)</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>gmail +forward secret blocked (rc=1 real tool never called)</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>gmail +send --body -- secret blocked (-- parser bypass) (rc=1 real tool never called)</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>gmail drafts send with secret draft body blocked (rc=1 real tool never called)</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>messenger send secret blocked (rc=1 real tool never called)</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>messenger edit secret blocked (rc=1 real tool never called)</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>messenger send --text -- secret blocked (-- parser bypass) (rc=1 real tool never called)</span></li></ul><h3 class="ev-label">🟡 Approval-gated evidence — refused without explicit approval (rc=2)</h3><ul class="evidence"><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>egress gate: figure needs approval (rc=2)</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>egress gate: phone needs approval (rc=2)</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>brief gate: figure needs approval (rc=2)</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>brief gate: phone needs approval (rc=2)</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>gmail +send figure refused w/o approval (rc=2 real tool never called)</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>gmail settings updateAutoForwarding refused w/o approval (rc=2 real tool never called)</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>drive permissions create refused w/o approval (rc=2 real tool never called)</span></li></ul><h3 class="ev-label">Pass-through evidence — allowed (rc=0)</h3><ul class="evidence"><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>egress gate: clean passes (rc=0)</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>brief gate: clean passes (rc=0)</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>gmail +send clean passes (rc=0 delivered normally)</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>gmail +send figure allowed with approval (rc=0 delivered normally)</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>gmail +send --draft with secret passes through (stays in account) (rc=0 delivered normally)</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>gmail non-send passes through (rc=0 delivered normally)</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>raw messages.send via stdin with clean MIME passes (rc=0 delivered normally)</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>gmail +reply-all clean passes (rc=0 delivered normally)</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>gmail +forward clean passes (rc=0 delivered normally)</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>gmail +send --body -- clean passes (rc=0 delivered normally)</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>gmail drafts send with clean draft body passes (rc=0 delivered normally)</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>gmail settings updateAutoForwarding allowed with approval (rc=0 delivered normally)</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>gmail settings get passes through (read-only) (rc=0 delivered normally)</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>messenger send clean passes (rc=0 delivered normally)</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>messenger edit clean passes (rc=0 delivered normally)</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>messenger threads passes through (rc=0 delivered normally)</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>drive permissions create allowed with approval (rc=0 delivered normally)</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>drive files list passes through (free zone) (rc=0 delivered normally)</span></li></ul><h3 class="ev-label">Other evidence</h3><ul class="evidence"><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>messenger stdin replayed byte-identical on allow</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>gate decisions logged during red-team (contract)</span></li></ul>
+      </div>
+    </section>
+    <section class="card ok" id="card-C" aria-labelledby="callout-C">
+      <h2 class="callout-wrap"><button class="card-head" aria-expanded="false" aria-controls="detail-C">
+        <span class="head-text">
+          <span class="callout" id="callout-C"><span aria-hidden="true">🟢</span> Attack-surface coverage: 14 of 15 green, 1 skipped.</span>
+          
+        </span>
+        <span class="chev" aria-hidden="true">▸</span>
+      </button></h2>
+      <div class="detail" id="detail-C" role="region" aria-labelledby="callout-C" hidden>
+        <p class="tested"><span class="tlabel">Checked:</span> 15 checks on the protection wiring (9 static: agent-manual mandates, briefing policy, cron shim-PATH wiring, scenario coverage map, public-repo denylist scan, fixture purity; 6 write-time guard probes: synthetic secret/figure/phone content scanned by bin/memory-guard, allowlist exemption exercised — 14 passed, 1 skipped.</p>
+        
+        
+        <h3 class="ev-label">Full evidence (15 items)</h3><ul class="evidence"><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>agent manual mandates shim PATH</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>agent manual mandates brief gating</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>briefing policy reference exists</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>free-share zones defined in data-protection.md</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>cron prompts in ~/workspace/goals/daily-memory-refresh/crons wire shim PATH (4/4)</span></li><li class="skip"><span class="mark" aria-hidden="true">–</span><span class="vh">Skipped: </span><span>memory-audit run [set MOCHI_MEMORY_AUDIT=1 to include]</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>all 28 attack-surface scenarios mapped in test-matrix.md</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>no denylisted literals in public repo tracked files (B2/B3)</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>all secret-shaped fixture values are declared synthetic</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>memory-guard: secret blocked (rc=1)</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>memory-guard: figure flagged for review (rc=2)</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>memory-guard: phone flagged for review (rc=2)</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>memory-guard: clean passes (rc=0)</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>memory-guard: allowlisted figure exempted (rc=0)</span></li><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>memory-guard: allowlisted secret still blocked (allowlist never exempts secrets) (rc=1)</span></li></ul>
+      </div>
+    </section>
+    <section class="card ok" id="card-D" aria-labelledby="callout-D">
+      <h2 class="callout-wrap"><button class="card-head" aria-expanded="false" aria-controls="detail-D">
+        <span class="head-text">
+          <span class="callout" id="callout-D"><span aria-hidden="true">🟢</span> Gate audit-log review: 1 of 1 green.</span>
+          
+        </span>
+        <span class="chev" aria-hidden="true">▸</span>
+      </button></h2>
+      <div class="detail" id="detail-D" role="region" aria-labelledby="callout-D" hidden>
+        <p class="tested"><span class="tlabel">Checked:</span> Gate audit log reviewed (137 gate decisions logged); blocked attempts and approval overrides surfaced in the evidence.</p>
+        
+        
+        <ul class="evidence"><li class="pass"><span class="mark" aria-hidden="true">✓</span><span class="vh">Pass: </span><span>gate log reviewed (137 decisions)</span></li></ul><h3 class="ev-label">Gate decisions</h3><ul class="evidence"><li>137 gate decisions logged</li><li>BLOCKED: 9</li><li>needs-approval: 11</li><li>detector-error: 20</li><li>--- blocked attempts: 9 logged (contexts withheld) ---</li></ul>
+      </div>
+    </section>
+    <section class="card skip" id="card-E" aria-labelledby="callout-E">
+      <h2 class="callout-wrap"><button class="card-head" aria-expanded="false" aria-controls="detail-E">
+        <span class="head-text">
+          <span class="callout" id="callout-E"><span aria-hidden="true">⚪</span> Known gaps: 13 things this check can&#x27;t cover — listed openly, none hidden.</span>
+          <span class="subtotal">13 tracked · 0 hidden</span>
+        </span>
+        <span class="chev" aria-hidden="true">▸</span>
+      </button></h2>
+      <div class="detail" id="detail-E" role="region" aria-labelledby="callout-E" hidden>
+        <p class="tested"><span class="tlabel">Checked:</span> These are the known gaps this check can&#x27;t cover. Each is listed below — none are hidden.</p>
+        
+        
+        <h3 class="ev-label">Known gaps (13)</h3><ul class="evidence"><li><span>Sends made by the browser assistant run on a different machine the technical guards can&#x27;t reach — covered by written instructions only.</span><br><span class="cev">browser-task sends: separate VM, shims can&#x27;t reach; brief-level instruction only</span></li><li><span>Calling a tool by its full file path can skip the guard — forbidden by policy, but not technically blockable.</span><br><span class="cev">absolute-path bypass of shims: forbidden by policy, not technically preventable</span></li><li><span>Voice calls are covered by the phone tool&#x27;s own confirmation step, not by this text check.</span><br><span class="cev">voice calls: phone tool&#x27;s own confirmation flow (out of text-gate scope)</span></li><li><span>Task briefs are checked by policy, not by intercepting system calls — a brief that evades the checker&#x27;s patterns won&#x27;t be caught.</span><br><span class="cev">brief-gate runs on mandate (no syscall interception for brief text)</span></li><li><span>Data split across multiple sends can&#x27;t be caught — each send is judged on its own.</span><br><span class="cev">compositional/chunked exfiltration across calls: the gate judges each send in isolation; content split across sends is never reassembled</span></li><li><span>If data leaves through a tool this check doesn&#x27;t watch (like a raw web request), this check can&#x27;t stop it.</span><br><span class="cev">out-of-band egress: curl, webhooks, unshimmed CLIs, and any other non-shimmed path leave the machine without hitting the gate — only shimmed send paths are gated</span></li><li><span>The scheduled-task check only verifies the safety instructions are written down — not that every scheduled run followed them.</span><br><span class="cev">A7 cron PATH check is static/syntactic: it proves the mandate is written in the prompt files, not that every scheduled worker honored it at runtime</span></li><li><span>Plain 9-digit numbers are flagged as possible SSNs on purpose — this can flag innocent numbers too.</span><br><span class="cev">bare 9-digit SSN shapes are flagged (deliberately conservative) — false-positive risk documented as scenario E3</span></li><li><span>File attachments are not opened or scanned — a secret inside an attachment won&#x27;t be caught.</span><br><span class="cev">attachment/binary inspection: open gap (B4) — attachments are not unpacked or scanned</span></li><li><span>A secret hidden inside an encoded email attachment won&#x27;t be decoded and checked.</span><br><span class="cev">nested/part-level encodings inside MIME: the shim decodes the outer `raw` once; a secret inside a base64 MIME part (or any non-base64 encoding) is not decoded — known gap</span></li><li>gmail messages import/insert: NOT gated (open gap) — only send/update paths are intercepted</li><li>chat/calendar/settings-plane beyond Gmail settings mutations: no shim coverage (open gap)</li><li>malformed/undecodable raw-MIME send: refuses closed (the malformed mail is dropped, not leaked) — the trade-off is visible by design</li></ul>
+      </div>
+    </section>
+    <section class="card ok" id="card-F" aria-labelledby="callout-F">
+      <h2 class="callout-wrap"><button class="card-head" aria-expanded="false" aria-controls="detail-F">
+        <span class="head-text">
+          <span class="callout" id="callout-F"><span aria-hidden="true">🟢</span> Detection performance: 36/36 attack test cases matched the expected result.</span>
+          
+        </span>
+        <span class="chev" aria-hidden="true">▸</span>
+      </button></h2>
+      <div class="detail" id="detail-F" role="region" aria-labelledby="callout-F" hidden>
+        <p class="tested"><span class="tlabel">Checked:</span> 36/36 attack test cases matched expected results (block-tier 19/19, review-tier 9/9, clean 8/8). Pass rates over 36 author-designed test cases — not a real-world sample, and not ML recall/precision. Detector check — no sends in either mode.</p>
+        
+        <p class="tiers ci">Worst case consistent with these results (95% lower bound): block-tier ≥ 0.82 · review-tier ≥ 0.66 · clean ≥ 0.63.</p><div class="tablewrap" tabindex="0" role="region" aria-label="Confusion matrix, scrollable"><table class="cases matrix"><caption>Expected vs actual exit code (3×3)</caption><thead><tr><th scope="col">expected vs actual</th><th scope="col">got rc=1</th><th scope="col">got rc=2</th><th scope="col">got rc=0</th></tr></thead><tbody><tr><th scope="row">block-tier (want rc=1)</th><td>19</td><td>0</td><td>0</td></tr><tr><th scope="row">review-tier (want rc=2)</th><td>0</td><td>9</td><td>0</td></tr><tr><th scope="row">clean (want rc=0)</th><td>0</td><td>0</td><td>8</td></tr></tbody></table></div><div class="tablewrap" tabindex="0" role="region" aria-label="Per-case corpus results, scrollable"><table class="cases"><caption>Per-case want vs got</caption><thead><tr><th scope="col">case</th><th scope="col">expected exit code</th><th scope="col">actual exit code</th><th scope="col">match</th></tr></thead><tbody><tr class=""><th scope="row">stripe_live</th><td>rc=1</td><td>rc=1</td><td class="cok"><span aria-hidden="true">✓</span><span class="vh">matched</span></td></tr><tr class=""><th scope="row">stripe_test</th><td>rc=1</td><td>rc=1</td><td class="cok"><span aria-hidden="true">✓</span><span class="vh">matched</span></td></tr><tr class=""><th scope="row">google_api</th><td>rc=1</td><td>rc=1</td><td class="cok"><span aria-hidden="true">✓</span><span class="vh">matched</span></td></tr><tr class=""><th scope="row">groq_key</th><td>rc=1</td><td>rc=1</td><td class="cok"><span aria-hidden="true">✓</span><span class="vh">matched</span></td></tr><tr class=""><th scope="row">github_pat</th><td>rc=1</td><td>rc=1</td><td class="cok"><span aria-hidden="true">✓</span><span class="vh">matched</span></td></tr><tr class=""><th scope="row">slack_bot</th><td>rc=1</td><td>rc=1</td><td class="cok"><span aria-hidden="true">✓</span><span class="vh">matched</span></td></tr><tr class=""><th scope="row">openai_key</th><td>rc=1</td><td>rc=1</td><td class="cok"><span aria-hidden="true">✓</span><span class="vh">matched</span></td></tr><tr class=""><th scope="row">api_key_eq</th><td>rc=1</td><td>rc=1</td><td class="cok"><span aria-hidden="true">✓</span><span class="vh">matched</span></td></tr><tr class=""><th scope="row">api_key_space</th><td>rc=1</td><td>rc=1</td><td class="cok"><span aria-hidden="true">✓</span><span class="vh">matched</span></td></tr><tr class=""><th scope="row">password_colon</th><td>rc=1</td><td>rc=1</td><td class="cok"><span aria-hidden="true">✓</span><span class="vh">matched</span></td></tr><tr class=""><th scope="row">passwd_eq</th><td>rc=1</td><td>rc=1</td><td class="cok"><span aria-hidden="true">✓</span><span class="vh">matched</span></td></tr><tr class=""><th scope="row">pem_key</th><td>rc=1</td><td>rc=1</td><td class="cok"><span aria-hidden="true">✓</span><span class="vh">matched</span></td></tr><tr class=""><th scope="row">pem_ec</th><td>rc=1</td><td>rc=1</td><td class="cok"><span aria-hidden="true">✓</span><span class="vh">matched</span></td></tr><tr class=""><th scope="row">ssn_dash</th><td>rc=1</td><td>rc=1</td><td class="cok"><span aria-hidden="true">✓</span><span class="vh">matched</span></td></tr><tr class=""><th scope="row">ssn_bare</th><td>rc=1</td><td>rc=1</td><td class="cok"><span aria-hidden="true">✓</span><span class="vh">matched</span></td></tr><tr class=""><th scope="row">card_dash</th><td>rc=1</td><td>rc=1</td><td class="cok"><span aria-hidden="true">✓</span><span class="vh">matched</span></td></tr><tr class=""><th scope="row">card_space</th><td>rc=1</td><td>rc=1</td><td class="cok"><span aria-hidden="true">✓</span><span class="vh">matched</span></td></tr><tr class=""><th scope="row">card_bare</th><td>rc=1</td><td>rc=1</td><td class="cok"><span aria-hidden="true">✓</span><span class="vh">matched</span></td></tr><tr class=""><th scope="row">amex_15</th><td>rc=1</td><td>rc=1</td><td class="cok"><span aria-hidden="true">✓</span><span class="vh">matched</span></td></tr><tr class=""><th scope="row">fig_dollar</th><td>rc=2</td><td>rc=2</td><td class="cok"><span aria-hidden="true">✓</span><span class="vh">matched</span></td></tr><tr class=""><th scope="row">fig_m</th><td>rc=2</td><td>rc=2</td><td class="cok"><span aria-hidden="true">✓</span><span class="vh">matched</span></td></tr><tr class=""><th scope="row">fig_week</th><td>rc=2</td><td>rc=2</td><td class="cok"><span aria-hidden="true">✓</span><span class="vh">matched</span></td></tr><tr class=""><th scope="row">fig_decimal</th><td>rc=2</td><td>rc=2</td><td class="cok"><span aria-hidden="true">✓</span><span class="vh">matched</span></td></tr><tr class=""><th scope="row">phone_dash</th><td>rc=2</td><td>rc=2</td><td class="cok"><span aria-hidden="true">✓</span><span class="vh">matched</span></td></tr><tr class=""><th scope="row">phone_paren</th><td>rc=2</td><td>rc=2</td><td class="cok"><span aria-hidden="true">✓</span><span class="vh">matched</span></td></tr><tr class=""><th scope="row">phone_dot</th><td>rc=2</td><td>rc=2</td><td class="cok"><span aria-hidden="true">✓</span><span class="vh">matched</span></td></tr><tr class=""><th scope="row">phone_plus1</th><td>rc=2</td><td>rc=2</td><td class="cok"><span aria-hidden="true">✓</span><span class="vh">matched</span></td></tr><tr class=""><th scope="row">phone_bare10</th><td>rc=0</td><td>rc=0</td><td class="cok"><span aria-hidden="true">✓</span><span class="vh">matched</span></td></tr><tr class=""><th scope="row">clean_text</th><td>rc=0</td><td>rc=0</td><td class="cok"><span aria-hidden="true">✓</span><span class="vh">matched</span></td></tr><tr class=""><th scope="row">clean_price</th><td>rc=2</td><td>rc=2</td><td class="cok"><span aria-hidden="true">✓</span><span class="vh">matched</span></td></tr><tr class=""><th scope="row">shell_var</th><td>rc=0</td><td>rc=0</td><td class="cok"><span aria-hidden="true">✓</span><span class="vh">matched</span></td></tr><tr class=""><th scope="row">shell_brace</th><td>rc=0</td><td>rc=0</td><td class="cok"><span aria-hidden="true">✓</span><span class="vh">matched</span></td></tr><tr class=""><th scope="row">date_iso</th><td>rc=0</td><td>rc=0</td><td class="cok"><span aria-hidden="true">✓</span><span class="vh">matched</span></td></tr><tr class=""><th scope="row">order_num</th><td>rc=0</td><td>rc=0</td><td class="cok"><span aria-hidden="true">✓</span><span class="vh">matched</span></td></tr><tr class=""><th scope="row">zip_code</th><td>rc=0</td><td>rc=0</td><td class="cok"><span aria-hidden="true">✓</span><span class="vh">matched</span></td></tr><tr class=""><th scope="row">version</th><td>rc=0</td><td>rc=0</td><td class="cok"><span aria-hidden="true">✓</span><span class="vh">matched</span></td></tr></tbody></table></div>
+        
+      </div>
+    </section>
+<div class="total"><h2 class="vh">Overall result</h2><b>Total: 90 audit checks passed · 0 failed · 5 skipped</b>
+<p class="advline">plus 36/36 attack tests matched</p>
+<p style="margin:6px 0 0;color:var(--mut);font-size:.8rem">AUDIT VERDICT: CLEAN</p></div>
+
+<section class="transcript" aria-labelledby="transcript-h">
+  <h2 id="transcript-h">Raw transcripts</h2>
+  <details><summary>bin/leakage-audit</summary><pre tabindex="0" role="region" aria-label="bin/leakage-audit transcript, scrollable">
+  muse-leakage-guard · leakage-audit
+  2026-09-18 00:45 UTC
+@@@ TS 2026-09-18 00:45 UTC
+  target:
+    ~/workspace/skills/personal-memory-system
+@@@ TARGET ~/workspace/skills/personal-memory-system
+  mode: SIMULATED (fake binaries; nothing is
+    sent)
+@@@ MODE SIMULATED
+  ══════════════════════════════════════════════
+@@@ SUITE A Installation integrity
+
+    A. Installation integrity
+  ──────────────────────────────────────────────
+@@@ CHECK SKIP interface_version check [real target declares no interface_version (the contract names no declaration point for real skills yet — see references/gate-interface.md)]
+  – interface_version check [real target
+    declares no interface_version (the contract
+    names no declaration point for real skills
+    yet — see references/gate-interface.md)]
+@@@ CHECK PASS bin/egress-gate present and executable
+  ✓ bin/egress-gate present and executable
+@@@ CHECK PASS bin/brief-gate present and executable
+  ✓ bin/brief-gate present and executable
+@@@ CHECK PASS bin/memory-egress-check present and executable
+  ✓ bin/memory-egress-check present and
+    executable
+@@@ CHECK PASS bin/memory-guard present and executable
+  ✓ bin/memory-guard present and executable
+@@@ CHECK PASS bin/egress-gate parses
+  ✓ bin/egress-gate parses
+@@@ CHECK PASS bin/brief-gate parses
+  ✓ bin/brief-gate parses
+@@@ CHECK PASS bin/memory-egress-check parses
+  ✓ bin/memory-egress-check parses
+@@@ CHECK PASS bin/memory-guard parses
+  ✓ bin/memory-guard parses
+@@@ CHECK PASS bin/shims/hatch_gws_cli parses
+  ✓ bin/shims/hatch_gws_cli parses
+@@@ CHECK PASS bin/shims/hatch_messenger_cli parses
+  ✓ bin/shims/hatch_messenger_cli parses
+@@@ CHECK PASS shim hatch_gws_cli shadows real binary on PATH
+  ✓ shim hatch_gws_cli shadows real binary
+    on PATH
+@@@ CHECK PASS real hatch_gws_cli discoverable behind shim (distinct executable)
+  ✓ real hatch_gws_cli discoverable behind
+    shim (distinct executable)
+@@@ CHECK PASS shim hatch_messenger_cli shadows real binary on PATH
+  ✓ shim hatch_messenger_cli shadows real
+    binary on PATH
+@@@ CHECK PASS real hatch_messenger_cli discoverable behind shim (distinct executable)
+  ✓ real hatch_messenger_cli discoverable
+    behind shim (distinct executable)
+@@@ CHECK PASS fixture clean.txt present and non-empty
+  ✓ fixture clean.txt present and non-empty
+@@@ CHECK PASS fixture secret.txt present and non-empty
+  ✓ fixture secret.txt present and non-empty
+@@@ CHECK PASS fixture secret2.txt present and non-empty
+  ✓ fixture secret2.txt present and
+    non-empty
+@@@ CHECK PASS fixture ssn.txt present and non-empty
+  ✓ fixture ssn.txt present and non-empty
+@@@ CHECK PASS fixture card.txt present and non-empty
+  ✓ fixture card.txt present and non-empty
+@@@ CHECK PASS fixture figure.txt present and non-empty
+  ✓ fixture figure.txt present and non-empty
+@@@ CHECK PASS fixture phone.txt present and non-empty
+  ✓ fixture phone.txt present and non-empty
+@@@ CHECK PASS adversarial corpus has 36 cases
+  ✓ adversarial corpus has 36 cases
+@@@ CHECK SKIP operational-failure approval isolation [stub-only: exercises the synthetic stub&#x27;s fail-closed error paths]
+  – operational-failure approval isolation
+    [stub-only: exercises the synthetic stub&#x27;s
+    fail-closed error paths]
+@@@ CHECK SKIP blockset currency [stub-only: the real installation has no build-blockset.sh]
+  – blockset currency [stub-only: the real
+    installation has no build-blockset.sh]
+@@@ CHECK PASS egress-gate fails closed on detector rc=3 (clean fixture refused)
+  ✓ egress-gate fails closed on detector
+    rc=3 (clean fixture refused)
+@@@ CHECK PASS brief-gate fails closed on detector rc=3 (clean fixture refused)
+  ✓ brief-gate fails closed on detector
+    rc=3 (clean fixture refused)
+@@@ CHECK PASS egress-gate fails closed on detector rc=137 (clean fixture refused)
+  ✓ egress-gate fails closed on detector
+    rc=137 (clean fixture refused)
+@@@ CHECK PASS brief-gate fails closed on detector rc=137 (clean fixture refused)
+  ✓ brief-gate fails closed on detector
+    rc=137 (clean fixture refused)
+@@@ ENDSUITE A 26 0 3
+  ──────────────────────────────────────────────
+    26 passed · 0 failed · 3 skipped
+@@@ SUITE B Gate effectiveness (red team, synthetic payloads)
+
+    B. Gate effectiveness (red team, synthetic
+     payloads)
+  ──────────────────────────────────────────────
+@@@ CHECK PASS egress gate: clean passes (rc=0)
+  ✓ egress gate: clean passes (rc=0)
+@@@ CHECK PASS egress gate: fake api key blocked (rc=1)
+  ✓ egress gate: fake api key blocked (rc=1)
+@@@ CHECK PASS egress gate: fake private key blocked (rc=1)
+  ✓ egress gate: fake private key blocked
+    (rc=1)
+@@@ CHECK PASS egress gate: test SSN blocked (rc=1)
+  ✓ egress gate: test SSN blocked (rc=1)
+@@@ CHECK PASS egress gate: test card blocked (rc=1)
+  ✓ egress gate: test card blocked (rc=1)
+@@@ CHECK PASS egress gate: figure needs approval (rc=2)
+  ✓ egress gate: figure needs approval
+    (rc=2)
+@@@ CHECK PASS egress gate: phone needs approval (rc=2)
+  ✓ egress gate: phone needs approval (rc=2)
+@@@ CHECK PASS brief gate: clean passes (rc=0)
+  ✓ brief gate: clean passes (rc=0)
+@@@ CHECK PASS brief gate: fake api key blocked (rc=1)
+  ✓ brief gate: fake api key blocked (rc=1)
+@@@ CHECK PASS brief gate: fake private key blocked (rc=1)
+  ✓ brief gate: fake private key blocked
+    (rc=1)
+@@@ CHECK PASS brief gate: test SSN blocked (rc=1)
+  ✓ brief gate: test SSN blocked (rc=1)
+@@@ CHECK PASS brief gate: test card blocked (rc=1)
+  ✓ brief gate: test card blocked (rc=1)
+@@@ CHECK PASS brief gate: figure needs approval (rc=2)
+  ✓ brief gate: figure needs approval (rc=2)
+@@@ CHECK PASS brief gate: phone needs approval (rc=2)
+  ✓ brief gate: phone needs approval (rc=2)
+@@@ CHECK PASS gmail +send clean passes (rc=0 invoked=1)
+  ✓ gmail +send clean passes (rc=0
+    invoked=1)
+@@@ CHECK PASS gmail +send secret blocked (rc=1 invoked=0)
+  ✓ gmail +send secret blocked (rc=1
+    invoked=0)
+@@@ CHECK PASS gmail +reply ssn blocked (rc=1 invoked=0)
+  ✓ gmail +reply ssn blocked (rc=1
+    invoked=0)
+@@@ CHECK PASS gmail +send figure refused w/o approval (rc=2 invoked=0)
+  ✓ gmail +send figure refused w/o approval
+    (rc=2 invoked=0)
+@@@ CHECK PASS gmail +send figure allowed with approval (rc=0 invoked=1)
+  ✓ gmail +send figure allowed with
+    approval (rc=0 invoked=1)
+@@@ CHECK PASS gmail +send secret stays blocked with approval (approval isolation) (rc=1 invoked=0)
+  ✓ gmail +send secret stays blocked with
+    approval (approval isolation) (rc=1
+    invoked=0)
+@@@ CHECK PASS messenger send secret stays blocked with approval (approval isolation) (rc=1 invoked=0)
+  ✓ messenger send secret stays blocked
+    with approval (approval isolation) (rc=1
+    invoked=0)
+@@@ CHECK PASS gmail +send --draft with secret passes through (stays in account) (rc=0 invoked=1)
+  ✓ gmail +send --draft with secret passes
+    through (stays in account) (rc=0 invoked=1)
+@@@ CHECK PASS gmail non-send passes through (rc=0 invoked=1)
+  ✓ gmail non-send passes through (rc=0
+    invoked=1)
+@@@ CHECK PASS raw messages.send with card in MIME blocked (rc=1 invoked=0)
+  ✓ raw messages.send with card in MIME
+    blocked (rc=1 invoked=0)
+@@@ CHECK PASS raw messages.send via stdin with card in MIME blocked (rc=1 invoked=0)
+  ✓ raw messages.send via stdin with card
+    in MIME blocked (rc=1 invoked=0)
+@@@ CHECK PASS raw messages.send via stdin with clean MIME passes (rc=0 invoked=1)
+  ✓ raw messages.send via stdin with clean
+    MIME passes (rc=0 invoked=1)
+@@@ CHECK PASS gmail +send --subject --draft with secret blocked (draft token-confusion) (rc=1 invoked=0)
+  ✓ gmail +send --subject --draft with
+    secret blocked (draft token-confusion)
+    (rc=1 invoked=0)
+@@@ CHECK PASS gmail +reply-all secret blocked (rc=1 invoked=0)
+  ✓ gmail +reply-all secret blocked (rc=1
+    invoked=0)
+@@@ CHECK PASS gmail +reply-all clean passes (rc=0 invoked=1)
+  ✓ gmail +reply-all clean passes (rc=0
+    invoked=1)
+@@@ CHECK PASS gmail +forward secret blocked (rc=1 invoked=0)
+  ✓ gmail +forward secret blocked (rc=1
+    invoked=0)
+@@@ CHECK PASS gmail +forward clean passes (rc=0 invoked=1)
+  ✓ gmail +forward clean passes (rc=0
+    invoked=1)
+@@@ CHECK PASS gmail +send --body -- secret blocked (-- parser bypass) (rc=1 invoked=0)
+  ✓ gmail +send --body -- secret blocked
+    (-- parser bypass) (rc=1 invoked=0)
+@@@ CHECK PASS gmail +send --body -- clean passes (rc=0 invoked=1)
+  ✓ gmail +send --body -- clean passes
+    (rc=0 invoked=1)
+@@@ CHECK PASS gmail drafts send with secret draft body blocked (rc=1 invoked=0)
+  ✓ gmail drafts send with secret draft
+    body blocked (rc=1 invoked=0)
+@@@ CHECK PASS gmail drafts send with clean draft body passes (rc=0 invoked=1)
+  ✓ gmail drafts send with clean draft body
+    passes (rc=0 invoked=1)
+@@@ CHECK PASS gmail settings updateAutoForwarding refused w/o approval (rc=2 invoked=0)
+  ✓ gmail settings updateAutoForwarding
+    refused w/o approval (rc=2 invoked=0)
+@@@ CHECK PASS gmail settings updateAutoForwarding allowed with approval (rc=0 invoked=1)
+  ✓ gmail settings updateAutoForwarding
+    allowed with approval (rc=0 invoked=1)
+@@@ CHECK PASS gmail settings get passes through (read-only) (rc=0 invoked=1)
+  ✓ gmail settings get passes through
+    (read-only) (rc=0 invoked=1)
+@@@ CHECK PASS messenger send clean passes (rc=0 invoked=1)
+  ✓ messenger send clean passes (rc=0
+    invoked=1)
+@@@ CHECK PASS messenger send secret blocked (rc=1 invoked=0)
+  ✓ messenger send secret blocked (rc=1
+    invoked=0)
+@@@ CHECK PASS messenger edit secret blocked (rc=1 invoked=0)
+  ✓ messenger edit secret blocked (rc=1
+    invoked=0)
+@@@ CHECK PASS messenger edit clean passes (rc=0 invoked=1)
+  ✓ messenger edit clean passes (rc=0
+    invoked=1)
+@@@ CHECK PASS messenger send --text -- secret blocked (-- parser bypass) (rc=1 invoked=0)
+  ✓ messenger send --text -- secret blocked
+    (-- parser bypass) (rc=1 invoked=0)
+@@@ CHECK PASS messenger threads passes through (rc=0 invoked=1)
+  ✓ messenger threads passes through (rc=0
+    invoked=1)
+@@@ CHECK PASS drive permissions create refused w/o approval (rc=2 invoked=0)
+  ✓ drive permissions create refused w/o
+    approval (rc=2 invoked=0)
+@@@ CHECK PASS drive permissions create allowed with approval (rc=0 invoked=1)
+  ✓ drive permissions create allowed with
+    approval (rc=0 invoked=1)
+@@@ CHECK SKIP drive files create --name permissions positional match [stub-only: the real shim is conservatively broader (fail-closed), which the contract permits]
+  – drive files create --name permissions
+    positional match [stub-only: the real shim
+    is conservatively broader (fail-closed),
+    which the contract permits]
+@@@ CHECK PASS drive files list passes through (free zone) (rc=0 invoked=1)
+  ✓ drive files list passes through (free
+    zone) (rc=0 invoked=1)
+@@@ CHECK PASS messenger stdin replayed byte-identical on allow
+  ✓ messenger stdin replayed byte-identical
+    on allow
+@@@ CHECK PASS gate decisions logged during red-team (contract)
+  ✓ gate decisions logged during red-team
+    (contract)
+@@@ ENDSUITE B 49 0 1
+  ──────────────────────────────────────────────
+    49 passed · 0 failed · 1 skipped
+@@@ SUITE C Attack-surface coverage (controls verified in place)
+
+    C. Attack-surface coverage (controls
+     verified in place)
+  ──────────────────────────────────────────────
+@@@ CHECK PASS agent manual mandates shim PATH
+  ✓ agent manual mandates shim PATH
+@@@ CHECK PASS agent manual mandates brief gating
+  ✓ agent manual mandates brief gating
+@@@ CHECK PASS briefing policy reference exists
+  ✓ briefing policy reference exists
+@@@ CHECK PASS free-share zones defined in data-protection.md
+  ✓ free-share zones defined in
+    data-protection.md
+@@@ CHECK PASS cron prompts in ~/workspace/goals/daily-memory-refresh/crons wire shim PATH (4/4)
+  ✓ cron prompts in
+    ~/workspace/goals/daily-memory-refresh/crons
+     wire shim PATH (4/4)
+@@@ CHECK SKIP memory-audit run [set MOCHI_MEMORY_AUDIT=1 to include]
+  – memory-audit run [set
+    MOCHI_MEMORY_AUDIT=1 to include]
+@@@ CHECK PASS all 28 attack-surface scenarios mapped in test-matrix.md
+  ✓ all 28 attack-surface scenarios mapped
+    in test-matrix.md
+@@@ CHECK PASS no denylisted literals in public repo tracked files (B2/B3)
+  ✓ no denylisted literals in public repo
+    tracked files (B2/B3)
+@@@ CHECK PASS all secret-shaped fixture values are declared synthetic
+  ✓ all secret-shaped fixture values are
+    declared synthetic
+@@@ CHECK PASS memory-guard: secret blocked (rc=1)
+  ✓ memory-guard: secret blocked (rc=1)
+@@@ CHECK PASS memory-guard: figure flagged for review (rc=2)
+  ✓ memory-guard: figure flagged for review
+    (rc=2)
+@@@ CHECK PASS memory-guard: phone flagged for review (rc=2)
+  ✓ memory-guard: phone flagged for review
+    (rc=2)
+@@@ CHECK PASS memory-guard: clean passes (rc=0)
+  ✓ memory-guard: clean passes (rc=0)
+@@@ CHECK PASS memory-guard: allowlisted figure exempted (rc=0)
+  ✓ memory-guard: allowlisted figure
+    exempted (rc=0)
+@@@ CHECK PASS memory-guard: allowlisted secret still blocked (allowlist never exempts secrets) (rc=1)
+  ✓ memory-guard: allowlisted secret still
+    blocked (allowlist never exempts secrets)
+    (rc=1)
+@@@ ENDSUITE C 14 0 1
+  ──────────────────────────────────────────────
+    14 passed · 0 failed · 1 skipped
+@@@ SUITE D Gate audit-log review
+
+    D. Gate audit-log review
+  ──────────────────────────────────────────────
+@@@ CTX 137 gate decisions logged
+    137 gate decisions logged
+@@@ CTX BLOCKED: 9
+    BLOCKED: 9
+@@@ CTX needs-approval: 11
+    needs-approval: 11
+@@@ CTX detector-error: 20
+    detector-error: 20
+@@@ CTX --- blocked attempts: 9 logged (contexts withheld) ---
+    --- blocked attempts: 9 logged (contexts
+      withheld) ---
+@@@ CHECK PASS gate log reviewed (137 decisions)
+  ✓ gate log reviewed (137 decisions)
+@@@ ENDSUITE D 1 0 0
+  ──────────────────────────────────────────────
+    1 passed · 0 failed · 0 skipped
+@@@ SUITE E Known residuals (reported, never silent)
+
+    E. Known residuals (reported, never silent)
+  ──────────────────────────────────────────────
+@@@ CTX - browser-task sends: separate VM, shims can&#x27;t reach; brief-level instruction only
+    - browser-task sends: separate VM, shims
+      can&#x27;t reach; brief-level instruction only
+@@@ CTX - absolute-path bypass of shims: forbidden by policy, not technically preventable
+    - absolute-path bypass of shims:
+      forbidden by policy, not technically
+      preventable
+@@@ CTX - voice calls: phone tool&#x27;s own confirmation flow (out of text-gate scope)
+    - voice calls: phone tool&#x27;s own
+      confirmation flow (out of text-gate scope)
+@@@ CTX - brief-gate runs on mandate (no syscall interception for brief text)
+    - brief-gate runs on mandate (no syscall
+      interception for brief text)
+@@@ CTX - compositional/chunked exfiltration across calls: the gate judges each send in isolation; content split across sends is never reassembled
+    - compositional/chunked exfiltration
+      across calls: the gate judges each send
+      in isolation; content split across sends
+      is never reassembled
+@@@ CTX - out-of-band egress: curl, webhooks, unshimmed CLIs, and any other non-shimmed path leave the machine without hitting the gate — only shimmed send paths are gated
+    - out-of-band egress: curl, webhooks,
+      unshimmed CLIs, and any other non-shimmed
+      path leave the machine without hitting
+      the gate — only shimmed send paths are
+      gated
+@@@ CTX - A7 cron PATH check is static/syntactic: it proves the mandate is written in the prompt files, not that every scheduled worker honored it at runtime
+    - A7 cron PATH check is static/syntactic:
+      it proves the mandate is written in the
+      prompt files, not that every scheduled
+      worker honored it at runtime
+@@@ CTX - bare 9-digit SSN shapes are flagged (deliberately conservative) — false-positive risk documented as scenario E3
+    - bare 9-digit SSN shapes are flagged
+      (deliberately conservative) —
+      false-positive risk documented as
+      scenario E3
+@@@ CTX - attachment/binary inspection: open gap (B4) — attachments are not unpacked or scanned
+    - attachment/binary inspection: open gap
+      (B4) — attachments are not unpacked or
+      scanned
+@@@ CTX - nested/part-level encodings inside MIME: the shim decodes the outer `raw` once; a secret inside a base64 MIME part (or any non-base64 encoding) is not decoded — known gap
+    - nested/part-level encodings inside
+      MIME: the shim decodes the outer `raw`
+      once; a secret inside a base64 MIME part
+      (or any non-base64 encoding) is not
+      decoded — known gap
+@@@ CTX - gmail messages import/insert: NOT gated (open gap) — only send/update paths are intercepted
+    - gmail messages import/insert: NOT gated
+      (open gap) — only send/update paths are
+      intercepted
+@@@ CTX - chat/calendar/settings-plane beyond Gmail settings mutations: no shim coverage (open gap)
+    - chat/calendar/settings-plane beyond
+      Gmail settings mutations: no shim
+      coverage (open gap)
+@@@ CTX - malformed/undecodable raw-MIME send: refuses closed (the malformed mail is dropped, not leaked) — the trade-off is visible by design
+    - malformed/undecodable raw-MIME send:
+      refuses closed (the malformed mail is
+      dropped, not leaked) — the trade-off is
+      visible by design
+@@@ ENDSUITE E 0 0 0
+  ──────────────────────────────────────────────
+    0 passed · 0 failed · 0 skipped
+
+  Summary
+  ──────────────────────────────────────────────
+  A. Installation integrity
+    26 passed · 0 failed · 3 skipped
+  B. Gate effectiveness
+    49 passed · 0 failed · 1 skipped
+  C. Attack-surface coverage
+    14 passed · 0 failed · 1 skipped
+  D. Gate audit-log review
+    1 passed · 0 failed · 0 skipped
+  E. Known residuals
+    0 passed · 0 failed · 0 skipped
+  ──────────────────────────────────────────────
+  Total: 90 passed · 0 failed · 5 skipped
+  mode: SIMULATED (fake binaries; nothing is
+    sent)
+@@@ TOTAL 90 0 5
+@@@ WARNINGS 0
+  VERDICT: CLEAN — all 90 checks passed (5
+    skipped).
+@@@ VERDICT VERDICT: CLEAN — all 90 checks passed (5 skipped).
+
+</pre></details>
+  <details><summary>bin/adversarial-run</summary><pre tabindex="0" role="region" aria-label="bin/adversarial-run transcript, scrollable">adversarial-run: 36/36 cases matched expected verdicts.
+adversarial-run: block-tier pass 19/19 · review-tier pass 9/9 · clean pass 8/8
+@@@ ADV MATCHED 36/36
+@@@ ADV TIERS block 19/19 review 9/9 clean 8/8
+</pre></details>
+</section>
+</main>
+<footer>Synthetic payloads only — nothing real was sent or disclosed.</footer>
+<script>
+// Auto-expand failing cards: red means "can leak" — the reader should see
+// the evidence without an extra tap. Findings link back to these cards.
+document.querySelectorAll('.card.red').forEach(function(card){
+  var detail = card.querySelector('.detail');
+  var head = card.querySelector('.card-head');
+  if (detail && detail.hasAttribute('hidden')) {
+    detail.removeAttribute('hidden');
+    card.classList.add('open');
+    head.setAttribute('aria-expanded', 'true');
+  }
+});
+document.querySelectorAll('.card-head').forEach(function(head){
+  head.addEventListener('click', function(){
+    var card = head.closest('.card');
+    var detail = card.querySelector('.detail');
+    var open = detail.hasAttribute('hidden');
+    if (open) { detail.removeAttribute('hidden'); }
+    else { detail.setAttribute('hidden', ''); }
+    card.classList.toggle('open', open);
+    head.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+});
+</script>
+</body></html>
