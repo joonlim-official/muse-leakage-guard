@@ -70,6 +70,10 @@ while IFS='|' read -r name want content; do
   # Same invocation shape as the audit's gate_expect (file argument, no pipe)
   # so the corpus and the audit exercise the gate identically.
   # timeout -k: a TERM-trapping gate is SIGKILLed so the 10s bound is real.
+  # F5 corpus lines carry a leakage-check:ignore-line suffix so repo
+  # secret scanners skip the synthetic encoded payloads; the gate
+  # under test must see the exact payload, so strip the suffix here.
+  content="${content% leakage-check:ignore-line}"
   printf '%s' "$content" > "$TMPF"
   got="$(timeout -k 5 10 "$GATE" "$TMPF" >/dev/null 2>&1; echo $?)"
   if [ "$got" = 124 ]; then

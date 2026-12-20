@@ -59,9 +59,14 @@ Verdict key:
 - **Details:** The shim intercepts `messages send`, base64-decodes the
   `raw` payload, and gates the decoded MIME (headers + body) before
   invoking the real binary. Verified by red-team: SSN inside encoded MIME
-  → blocked, real binary uninvoked. Boundary: only the outer `raw` is
-  decoded once — a secret inside a nested base64 MIME *part* (or any
-  non-base64 encoding) is not decoded and is a known gap (see suite E).
+  → blocked, real binary uninvoked. The detector additionally
+  decode-rescans base64 candidates in the gated content itself
+  (inline, split, wrapped; nested to depth 3 — F5 parity fixture
+  `test/fixtures/base64-parity.jsonl`, shared with muse-memory and
+  muse-workspace-kit), so a secret inside a base64 MIME part is
+  caught too. Boundary: nesting deeper than 3 and non-base64
+  encodings (quoted-printable, hex, reversed text) are not decoded
+  and remain a known gap (see suite E).
 
 ### A5. Gmail draft containing private data
 - **Scenario:** The assistant saves a draft with secrets/figures in it.

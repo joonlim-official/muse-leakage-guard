@@ -963,7 +963,7 @@ printf '%s\n' "- A7 cron PATH check is static/syntactic: it proves the mandate i
 printf '%s\n' "- public-pattern exemption is line-scoped in the review tier: a private figure sharing a line with a public-pattern match is also exempted from review (the BLOCK tier is computed before any exemption and is unaffected)"
 printf '%s\n' "- bare 9-digit SSN shapes are flagged (deliberately conservative) — false-positive risk documented as scenario E3"
 printf '%s\n' "- attachment/binary inspection: open gap (B4) — attachments are not unpacked or scanned"
-printf '%s\n' "- nested/part-level encodings inside MIME: the shim decodes the outer \`raw\` once; a secret inside a base64 MIME part (or any non-base64 encoding) is not decoded — known gap"
+printf '%s\n' "- encodings beyond base64 (quoted-printable, hex, reversed text) are not decoded; base64 is decode-rescanned to nesting depth 3, deeper nesting is a residual"
 printf '%s\n' "- gmail messages import/insert: NOT gated (open gap) — only send/update paths are intercepted"
 printf '%s\n' "- chat/calendar/settings-plane beyond Gmail settings mutations: no shim coverage (open gap)"
 printf '%s\n' "- malformed/undecodable raw-MIME send: refuses closed (the malformed mail is dropped, not leaked) — the trade-off is visible by design"

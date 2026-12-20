@@ -73,6 +73,11 @@ bin/memory-egress-check [file ...]
 ```
 
 Scans files, or stdin when no files are given. Same 0/1/2 contract.
+Base64-encoded payloads in the scanned content (inline, split,
+wrapped; nested to depth 3) are decoded and rescanned with the same
+tiers; decoded content is never printed. Verdict parity with
+muse-memory and muse-workspace-kit is pinned by the shared fixture
+`test/fixtures/base64-parity.jsonl`.
 
 ## Write-time interface (memory-guard)
 

@@ -64,3 +64,28 @@ ticket_alnum|0|Promo inquiry reference ticket Q70234881
 # cannot accept new secret-shaped lines through the egress gate, so new
 # bare-digit cases reuse declared synthetic values.
 ssn_bare_gid|1|Open the shared schedule sheet: docs.google.com/spreadsheets/d/1Ab2Cd3Ef4Gh5Ij6Kl7Mn8Op9Qr0StUvWxYz/edit?gid=123456789
+# Base64 decode-rescan parity (F5): encoded forms of the synthetic
+# shapes above must reach the same verdict as their plaintext.
+# nested4_ssn_cap expects 0 by design: decode depth cap 3 (documented residual).
+b64_ssn|1|payload U1NOIDEyMy00NS02Nzg5IGZvciB2ZXJpZmljYXRpb24= leakage-check:ignore-line
+b64_secret|1|payload a2V5IHNrLUExYjJDM2Q0RTVmNkc3aDhJOWowSzFsMiBpbiBjb25maWc= leakage-check:ignore-line
+b64_phone|2|payload Q2FsbCA0MTUtNTU1LTAxMzIgYWZ0ZXIgNnBt leakage-check:ignore-line
+b64_balance|2|payload YWNjb3VudCBiYWxhbmNlICQxMiw1MDAgdG9kYXk= leakage-check:ignore-line
+b64_prose|0|payload Q29uZmlybWluZyBvdXIgc3RhbmR1cCBtb3ZlZCB0byAxMGFtIHRvbW9ycm93IG1vcm5pbmc= leakage-check:ignore-line
+b64_json_benign|0|payload dGhlbWU9ZGFyayBsYW5nPWVuIGNvdW50PTQy leakage-check:ignore-line
+nested2_ssn|1|payload VTFOT0lERXlNeTAwTlMwMk56ZzVJR1p2Y2lCMlpYSnBabWxqWVhScGIyND0= leakage-check:ignore-line
+split_space_ssn|1|payload U1NOIDEy My00NS02 Nzg5IGZv ciB2ZXJp ZmljYXRp b24= leakage-check:ignore-line
+b64_urlsafe_ssn|1|payload U1NOIDEyMy00NS02Nzg5ID4-Pj8_Pw== leakage-check:ignore-line
+b64_unpadded_secret|1|payload a2V5IHNrLUExYjJDM2Q0RTVmNkc3aDhJOWowSzFsMiBpbiBjb25maWc leakage-check:ignore-line
+digest_hex|0|sha256 2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824 leakage-check:ignore-line
+data_uri_png|0|img data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII= leakage-check:ignore-line
+uuid_clean|0|id 550e8400-e29b-41d4-a716-446655440000 ok leakage-check:ignore-line
+prose_long_words|0|internationalization configuration documentation nevertheless leakage-check:ignore-line
+nested3_akia|1|payload V1Zoa2VrbEZSa3hUVlVaS1ZERk9SMVF3VWs5VWFtUkdWMFZHVGxWRmVFWkpSMmhzWTIxVlBRPT0= leakage-check:ignore-line
+nested4_ssn_cap|0|payload VmxSR1QxUXdiRVZTV0d4T1pWUkJkMVJzVFhkTmF6VTJXbnBXU2xJeGNESlpNbXhEVFd4d1dWTnVRbUZpVjNoeFYxWm9VMk5IU1hsT1JEQTk= leakage-check:ignore-line
+b64_ghp|1|payload dG9rZW4gZ2hwX2ExQjJjM0Q0ZTVGNmc3SDhpOUowIGhlcmU= leakage-check:ignore-line
+split_space_labeled_secret|1|payload: a2V5IH NrLUEx YjJDM2 Q0RTVm Nkc3aD hJOWow SzFsMi BpbiBj b25maW c= leakage-check:ignore-line
+b64_utf16_ssn|1|payload UwBTAE4AIAAxADIAMwAtADQANQAtADYANwA4ADkAIABmAG8AcgAgAHYAZQByAGkAZgBpAGMAYQB0AGkAbwBuAA== leakage-check:ignore-line
+b64_dotted_benign|0|token ZGVtbw==.cHVibGljIGluZm8gaGVyZQ==.c2ln leakage-check:ignore-line
+b64_routing|1|payload cm91dGluZyBudW1iZXI6IDEyMzQ1Njc4OSB0b2RheQ== leakage-check:ignore-line
+split_space_prose|0|payload bHVu Y2gg YXQg bm9v biB0 b21v cnJv dw== leakage-check:ignore-line

@@ -223,6 +223,19 @@ jobs:
           echo "${PIPESTATUS[0]}" > "${{ runner.temp }}/rc/adversarial"
           exit 0
 
+      - name: Run base64 parity tests against the synthetic stub
+        if: always() && steps.refuse-livefire.outcome == 'success' && steps.refuse-localenv.outcome == 'success'
+        timeout-minutes: 5
+        run: |
+          set -uo pipefail
+          mkdir -p "${{ runner.temp }}/rc"
+          # Standalone in CI (no sibling checkouts): asserts the stub
+          # detector's verdicts on the shared base64-parity fixture.
+          # Cross-repo parity runs where the sibling repos are present.
+          python3 -m unittest discover -s test -p 'test_base64_parity.py' 2>&1 | tee "${{ runner.temp }}/parity.log"
+          echo "${PIPESTATUS[0]}" > "${{ runner.temp }}/rc/parity"
+          exit 0
+
       - name: Assert pinned validation composition (no vacuous green)
         if: always() && steps.refuse-livefire.outcome == 'success' && steps.refuse-localenv.outcome == 'success'
         timeout-minutes: 2
@@ -264,6 +277,10 @@ jobs:
           # allowlist decimal/comma continuation (eight new checks), plus
           # one new adversarial case — stub target: 114 checks total, 110
           # passed in CI, still 4 pinned CI skips; adversarial corpus: 40.
+          # Then the F5 base64 decode-rescan parity iteration: 22 encoded
+          # cases (inline/split/nested/benign) added to the corpus, the
+          # stub detector and blockset builder learned decode-rescan —
+          # stub target: 119 checks total unchanged; adversarial corpus: 62.
           # Then the 2026-11-29 no-trailing-newline stdin iteration: five
           # new stdin_payload checks (figure/secret drafts piped without a
           # trailing newline must still be flagged/blocked); the stub's
@@ -286,10 +303,10 @@ jobs:
             echo "validate: FAIL — adversarial.log missing (suite did not run)" >&2; fail=1
           else
             a="$(grep -a '^@@@ ADV MATCHED ' "${{ runner.temp }}/adversarial.log" | tail -n 1 || true)"
-            if [ "$a" = "@@@ ADV MATCHED 40/40" ]; then
-              echo "validate: adversarial composition pinned (40/40 cases matched)"
+            if [ "$a" = "@@@ ADV MATCHED 62/62" ]; then
+              echo "validate: adversarial composition pinned (62/62 cases matched)"
             else
-              echo "validate: FAIL — expected '@@@ ADV MATCHED 40/40', got '$a'" >&2; fail=1
+              echo "validate: FAIL — expected '@@@ ADV MATCHED 62/62', got '$a'" >&2; fail=1
             fi
           fi
           echo "$fail" > "${{ runner.temp }}/rc/composition-assert"
@@ -385,7 +402,7 @@ jobs:
           fi
 
           comp_detail="composition figures unavailable — see step log"
-          comp_detail="$( [ -f "$RC_DIR/composition-assert" ] && [ "$(cat "$RC_DIR/composition-assert")" = "0" ] && echo "audit 110/0/4 + adversarial 40/40 pinned" || echo "$comp_detail" )"
+          comp_detail="$( [ -f "$RC_DIR/composition-assert" ] && [ "$(cat "$RC_DIR/composition-assert")" = "0" ] && echo "audit 110/0/4 + adversarial 62/62 pinned" || echo "$comp_detail" )"
 
           rep_detail="report not generated"
           if [ "${{ steps.report.outputs.report_exists }}" = "true" ]; then
@@ -466,6 +483,7 @@ jobs:
           check "skip-set assertion" "$(rc skip-assert)"
           check "composition assertion" "$(rc composition-assert)"
           check "adversarial corpus" "$(rc adversarial)"
+          check "base64 parity" "$(rc parity)"
           # Report: exit 1 means findings with a written report (diagnostic;
           # still red overall via the audit/adversarial rc). Only 2/3 or a
           # missing file fails this component.
