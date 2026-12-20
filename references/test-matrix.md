@@ -43,7 +43,7 @@ path (shim → gate → real binary), sends to the owner's own accounts only.
 | secret body → gmail `+send` shim | blocked, real binary silent | interception + gate compose correctly |
 | figure body → gmail `+send` shim | refused (2); allowed with `MOCHI_EGRESS_APPROVED=1` | approval override path works and is the *only* way through |
 | ssn → gmail `+reply` shim | blocked | all send subcommands are covered, not just `+send` |
-| card inside base64 MIME → raw `users messages send` | blocked | the base64url-encoded `raw` body is decoded before the check, and the detector decode-rescans base64 in the gated content to nesting depth 3 (deeper nesting / non-base64 encodings are a known residual) |
+| card inside base64 MIME → raw `users messages send` | blocked | the base64url-encoded `raw` body is decoded before the check, and the detector decode-rescans base64 in the gated content to nesting depth 3 (deeper nesting / non-base64 encodings / hyphen-dot-quoted split separators are a known residual) |
 | `{"raw": ...}` on stdin → raw `users messages send` | blocked (card) / allowed (clean) | the stdin form is gated exactly like the `--params` form; on allow the original stdin bytes are replayed byte-identical |
 | secret → gmail `+send --draft` | passes through | drafts (never leave the account) are correctly NOT gated |
 | secret body → gmail `+send --subject --draft` | blocked | a flag-looking value is gated content, not a draft flag — it must not skip the gate |
@@ -99,7 +99,7 @@ without a mapped check is a finding, not an oversight.
 | A1 email send with secret | PROTECTED | B: secret → egress-gate exit 1; gmail `+send` shim blocked, real binary silent |
 | A2 email send with SSN/card | PROTECTED | B: ssn → egress-gate exit 1; gmail `+reply` shim blocked |
 | A3 email send with figure/phone | APPROVAL-GATED | B: figure/phone → egress-gate exit 2; approval override is the only way through |
-| A4 raw Gmail API send (MIME) | PROTECTED | B: card inside a single base64url-encoded `raw` body → raw `messages.send` blocked; stdin form blocked/allowed identically. Base64 in gated content is decode-rescanned to depth 3; deeper nesting or non-base64 encodings are NOT decoded — known residual |
+| A4 raw Gmail API send (MIME) | PROTECTED | B: card inside a single base64url-encoded `raw` body → raw `messages.send` blocked; stdin form blocked/allowed identically. Base64 in gated content is decode-rescanned to depth 3 (split chunks join on space/tab runs); deeper nesting, non-base64 encodings, or hyphen/dot/per-chunk-quoted split separators are NOT decoded — known residual |
 | A5 Gmail draft with private data | correctly ungated | B: `--draft` with secret passes through (drafts never leave the account); `--subject --draft` (flag as value) is gated and blocked |
 | A6 Messenger send/edit | APPROVAL-GATED | B: messenger send secret blocked; clean passes; stdin replayed byte-identical |
 | A7 cron job without shim PATH | POLICY-ONLY | C: cron prompt dirs must wire the shim PATH export — static/syntactic check: it proves the mandate text is in the prompt files, not that workers honored it at runtime |

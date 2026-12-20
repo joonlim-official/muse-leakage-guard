@@ -67,6 +67,8 @@ ssn_bare_gid|1|Open the shared schedule sheet: docs.google.com/spreadsheets/d/1A
 # Base64 decode-rescan parity (F5): encoded forms of the synthetic
 # shapes above must reach the same verdict as their plaintext.
 # nested4_ssn_cap expects 0 by design: decode depth cap 3 (documented residual).
+# Split chunks join on space/tab runs ([ \t]+); hyphen/dot/per-chunk-quoted
+# separators do not join (documented residual, pinned in the parity fixture).
 b64_ssn|1|payload U1NOIDEyMy00NS02Nzg5IGZvciB2ZXJpZmljYXRpb24= leakage-check:ignore-line
 b64_secret|1|payload a2V5IHNrLUExYjJDM2Q0RTVmNkc3aDhJOWowSzFsMiBpbiBjb25maWc= leakage-check:ignore-line
 b64_phone|2|payload Q2FsbCA0MTUtNTU1LTAxMzIgYWZ0ZXIgNnBt leakage-check:ignore-line
@@ -75,6 +77,8 @@ b64_prose|0|payload Q29uZmlybWluZyBvdXIgc3RhbmR1cCBtb3ZlZCB0byAxMGFtIHRvbW9ycm93
 b64_json_benign|0|payload dGhlbWU9ZGFyayBsYW5nPWVuIGNvdW50PTQy leakage-check:ignore-line
 nested2_ssn|1|payload VTFOT0lERXlNeTAwTlMwMk56ZzVJR1p2Y2lCMlpYSnBabWxqWVhScGIyND0= leakage-check:ignore-line
 split_space_ssn|1|payload U1NOIDEy My00NS02 Nzg5IGZv ciB2ZXJp ZmljYXRp b24= leakage-check:ignore-line
+split_tab_ssn|1|payload U1NOIDEy	My00NS02	Nzg5IGZv	ciB2ZXJp	ZmljYXRp	b24= leakage-check:ignore-line
+split_double_space_ssn|1|payload U1NOIDEy  My00NS02  Nzg5IGZv  ciB2ZXJp  ZmljYXRp  b24= leakage-check:ignore-line
 b64_urlsafe_ssn|1|payload U1NOIDEyMy00NS02Nzg5ID4-Pj8_Pw== leakage-check:ignore-line
 b64_unpadded_secret|1|payload a2V5IHNrLUExYjJDM2Q0RTVmNkc3aDhJOWowSzFsMiBpbiBjb25maWc leakage-check:ignore-line
 digest_hex|0|sha256 2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824 leakage-check:ignore-line

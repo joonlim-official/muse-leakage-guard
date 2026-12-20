@@ -64,8 +64,10 @@ Verdict key:
   (inline, split, wrapped; nested to depth 3 — F5 parity fixture
   `test/fixtures/base64-parity.jsonl`, shared with muse-memory and
   muse-workspace-kit), so a secret inside a base64 MIME part is
-  caught too. Boundary: nesting deeper than 3 and non-base64
-  encodings (quoted-printable, hex, reversed text) are not decoded
+  caught too. Split chunks join on space/tab runs and newlines.
+  Boundary: nesting deeper than 3, non-base64 encodings
+  (quoted-printable, hex, reversed text), and split sequences
+  joined by hyphens, dots, or per-chunk quotes are not decoded
   and remain a known gap (see suite E).
 
 ### A5. Gmail draft containing private data
