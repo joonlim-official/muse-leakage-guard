@@ -19,3 +19,6 @@ hidden_files/reports/*
 models/
 clips/
 embeddings/
+
+__pycache__/
+*.pyc
