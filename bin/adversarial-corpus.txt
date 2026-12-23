@@ -68,7 +68,8 @@ ssn_bare_gid|1|Open the shared schedule sheet: docs.google.com/spreadsheets/d/1A
 # shapes above must reach the same verdict as their plaintext.
 # nested4_ssn_cap expects 0 by design: decode depth cap 3 (documented residual).
 # Split chunks join on space/tab runs ([ \t]+); hyphen/dot/per-chunk-quoted
-# separators do not join (documented residual, pinned in the parity fixture).
+# separators do not join, and unpadded 2-3 char interior chunks are not
+# decoded (documented residuals, pinned in the parity fixture).
 b64_ssn|1|payload U1NOIDEyMy00NS02Nzg5IGZvciB2ZXJpZmljYXRpb24= leakage-check:ignore-line
 b64_secret|1|payload a2V5IHNrLUExYjJDM2Q0RTVmNkc3aDhJOWowSzFsMiBpbiBjb25maWc= leakage-check:ignore-line
 b64_phone|2|payload Q2FsbCA0MTUtNTU1LTAxMzIgYWZ0ZXIgNnBt leakage-check:ignore-line
@@ -93,3 +94,13 @@ b64_utf16_ssn|1|payload UwBTAE4AIAAxADIAMwAtADQANQAtADYANwA4ADkAIABmAG8AcgAgAHYA
 b64_dotted_benign|0|token ZGVtbw==.cHVibGljIGluZm8gaGVyZQ==.c2ln leakage-check:ignore-line
 b64_routing|1|payload cm91dGluZyBudW1iZXI6IDEyMzQ1Njc4OSB0b2RheQ== leakage-check:ignore-line
 split_space_prose|0|payload bHVu Y2gg YXQg bm9v biB0 b21v cnJv dw== leakage-check:ignore-line
+split_interior_pad_ssn|1|payload U1NOIDEyMw== LTQ1LTY3OA== OQ== leakage-check:ignore-line
+split_tab_interior_pad_ssn|1|payload U1NOIDEyMy00NQ==	LTY3ODkgZm9yIA==	dmVyaWZpY2F0aQ==	b24= leakage-check:ignore-line
+no_separator_interior_pad_ssn|1|payload U1NOIDEyMw==LTQ1LTY3OA==OSB2ZXJpZg==aWNhdGlvbg== leakage-check:ignore-line
+triple_equals_interior_pad_ssn|1|payload U1NOIDEyMw==LTQ1LTY3OA=====OSB2ZXJpZg==aWNhdGlvbg== leakage-check:ignore-line
+split_standalone_equals_ssn|1|payload U1NOIDEyMy00NQ== === LTY3ODkgZm9yIA== dmVyaWZpY2F0aQ== b24= leakage-check:ignore-line
+no_separator_quanta_triple_equals_ssn|1|payload U1M====TiA====MTI====My0====NDU====LTY====Nzg====OQ== leakage-check:ignore-line
+split_wrong_pad_quanta_ssn|1|payload U1M== TiA== MTI== My0== NDU== LTY== Nzg== OQ== leakage-check:ignore-line
+split_multiword_prose_interior_pad_ssn|1|Please check U1NOIDEyMw== LTQ1LTY3OA== OQ== looks clean leakage-check:ignore-line
+split_1char_tail_multiword_prose_ssn|1|Please check eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4U1NOIDEyMy00NS02Nzg 5 looks clean leakage-check:ignore-line
+split_1char_tail_multi_kv_prefix_ssn|1|ab=cd=ef=eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4U1NOIDEyMy00NS02Nzg 5 leakage-check:ignore-line
