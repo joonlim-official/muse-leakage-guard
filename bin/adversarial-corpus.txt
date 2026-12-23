@@ -101,3 +101,6 @@ triple_equals_interior_pad_ssn|1|payload U1NOIDEyMw==LTQ1LTY3OA=====OSB2ZXJpZg==
 split_standalone_equals_ssn|1|payload U1NOIDEyMy00NQ== === LTY3ODkgZm9yIA== dmVyaWZpY2F0aQ== b24= leakage-check:ignore-line
 no_separator_quanta_triple_equals_ssn|1|payload U1M====TiA====MTI====My0====NDU====LTY====Nzg====OQ== leakage-check:ignore-line
 split_wrong_pad_quanta_ssn|1|payload U1M== TiA== MTI== My0== NDU== LTY== Nzg== OQ== leakage-check:ignore-line
+split_multiword_prose_interior_pad_ssn|1|Please check U1NOIDEyMw== LTQ1LTY3OA== OQ== looks clean leakage-check:ignore-line
+split_1char_tail_multiword_prose_ssn|1|Please check eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4U1NOIDEyMy00NS02Nzg 5 looks clean leakage-check:ignore-line
+split_1char_tail_multi_kv_prefix_ssn|1|ab=cd=ef=eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4U1NOIDEyMy00NS02Nzg 5 leakage-check:ignore-line
