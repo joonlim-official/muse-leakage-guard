@@ -284,7 +284,7 @@ jobs:
           # Then the fresh-eye F5 fold: split base64 chunks join on
           # space/tab runs ([ \t]+, tabs/double-space were a bypass);
           # two corpus cases (split_tab_ssn, split_double_space_ssn) —
-          # adversarial corpus: 64.
+          # adversarial corpus: 71.
           # Then the 2026-11-29 no-trailing-newline stdin iteration: five
           # new stdin_payload checks (figure/secret drafts piped without a
           # trailing newline must still be flagged/blocked); the stub's
@@ -307,10 +307,10 @@ jobs:
             echo "validate: FAIL — adversarial.log missing (suite did not run)" >&2; fail=1
           else
             a="$(grep -a '^@@@ ADV MATCHED ' "${{ runner.temp }}/adversarial.log" | tail -n 1 || true)"
-            if [ "$a" = "@@@ ADV MATCHED 64/64" ]; then
-              echo "validate: adversarial composition pinned (64/64 cases matched)"
+            if [ "$a" = "@@@ ADV MATCHED 71/71" ]; then
+              echo "validate: adversarial composition pinned (71/71 cases matched)"
             else
-              echo "validate: FAIL — expected '@@@ ADV MATCHED 64/64', got '$a'" >&2; fail=1
+              echo "validate: FAIL — expected '@@@ ADV MATCHED 71/71', got '$a'" >&2; fail=1
             fi
           fi
           echo "$fail" > "${{ runner.temp }}/rc/composition-assert"
@@ -406,7 +406,7 @@ jobs:
           fi
 
           comp_detail="composition figures unavailable — see step log"
-          comp_detail="$( [ -f "$RC_DIR/composition-assert" ] && [ "$(cat "$RC_DIR/composition-assert")" = "0" ] && echo "audit 110/0/4 + adversarial 64/64 pinned" || echo "$comp_detail" )"
+          comp_detail="$( [ -f "$RC_DIR/composition-assert" ] && [ "$(cat "$RC_DIR/composition-assert")" = "0" ] && echo "audit 110/0/4 + adversarial 71/71 pinned" || echo "$comp_detail" )"
 
           rep_detail="report not generated"
           if [ "${{ steps.report.outputs.report_exists }}" = "true" ]; then

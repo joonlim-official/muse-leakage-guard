@@ -61,13 +61,16 @@ Verdict key:
   invoking the real binary. Verified by red-team: SSN inside encoded MIME
   → blocked, real binary uninvoked. The detector additionally
   decode-rescans base64 candidates in the gated content itself
-  (inline, split, wrapped; nested to depth 3 — F5 parity fixture
+  (inline, split, wrapped, incl. independently-encoded chunks
+  with interior padding via per-segment decode-concat; nested to
+  depth 3 — F5 parity fixture
   `test/fixtures/base64-parity.jsonl`, shared with muse-memory and
   muse-workspace-kit), so a secret inside a base64 MIME part is
   caught too. Split chunks join on space/tab runs and newlines.
   Boundary: nesting deeper than 3, non-base64 encodings
-  (quoted-printable, hex, reversed text), and split sequences
-  joined by hyphens, dots, or per-chunk quotes are not decoded
+  (quoted-printable, hex, reversed text), split sequences
+  joined by hyphens, dots, or per-chunk quotes, and unpadded
+  2-3 char interior chunks are not decoded
   and remain a known gap (see suite E).
 
 ### A5. Gmail draft containing private data
