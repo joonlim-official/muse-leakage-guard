@@ -104,3 +104,11 @@ split_wrong_pad_quanta_ssn|1|payload U1M== TiA== MTI== My0== NDU== LTY== Nzg== O
 split_multiword_prose_interior_pad_ssn|1|Please check U1NOIDEyMw== LTQ1LTY3OA== OQ== looks clean leakage-check:ignore-line
 split_1char_tail_multiword_prose_ssn|1|Please check eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4U1NOIDEyMy00NS02Nzg 5 looks clean leakage-check:ignore-line
 split_1char_tail_multi_kv_prefix_ssn|1|ab=cd=ef=eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4U1NOIDEyMy00NS02Nzg 5 leakage-check:ignore-line
+# cgnat_ip / tailnet_host are real-usage shapes from 2026-12-27: the memory
+# mirror sync skipped a daily log for a tailscale_cgnat_ip, but the egress
+# gate passes CGNAT (100.64.0.0/10) addresses and *.ts.net hostnames clean.
+# Both expect 0 for now — documented residual pending the owner's
+# classification call (review-tier pattern vs. accepted clean); if ruled
+# private, flip to 2 and add the pattern to both gates in the same change.
+cgnat_ip|0|ssh to the mini at 100.64.1.2 tonight
+tailnet_host|0|the host is my-mac.tail1234ab.ts.net on the tailnet
